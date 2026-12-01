@@ -14,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='6' fill='%236cbb3c'/%3E%3Crect y='6' width='16' height='10' fill='%238b5a2b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Jua&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&display=swap" rel="stylesheet">
 <style>
 :root {
   --ink: #2a2118;
@@ -275,6 +275,133 @@ body.surv .surv-only { display: inline-block; }
 .sw { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--ink); cursor: pointer; }
 .sw.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--grass); }
 @media (max-width: 520px) { .types { grid-template-columns: 1fr 1fr; } .recipe { grid-template-columns: 36px 1fr auto; } .recipe .out { width: 36px; height: 36px; } }
+
+/* =========================================================
+   소개 그림 스타일 테마: 밝은 하늘 · 흰 둥근 카드 · 파랑 + 노랑 포인트
+   ========================================================= */
+:root {
+  --ink: #23324a; --muted: #6b7a93; --paper: #ffffff; --paper-2: #eef4ff;
+  --blue: #2f7cf6; --blue-d: #1757b8; --yellow: #ffc93c; --line: #d6e3f7; --line-d: #c3d4ef;
+  --grass: #2f7cf6; --grass-dark: #1757b8;
+}
+html, body { background: #a9d6ff; }
+.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; margin-right: .35em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 버튼 */
+.btn { border: 2px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--line-d); }
+.btn:hover { background: #f7faff; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--line-d); }
+.btn.primary { background: linear-gradient(180deg, #4d9bff, #2f7cf6); border-color: #1f6fe5; color: #fff; text-shadow: none; box-shadow: 0 4px 0 var(--blue-d); }
+.btn.primary:hover { background: linear-gradient(180deg, #5ea6ff, #3a86fb); }
+.btn.primary:active { box-shadow: 0 1px 0 var(--blue-d); }
+.btn.small { border-width: 2px; border-radius: 12px; box-shadow: 0 3px 0 var(--line-d); }
+.btn.small.primary { box-shadow: 0 3px 0 var(--blue-d); }
+.btn.ghost, .btn.small.ghost { background: transparent; border-color: transparent; box-shadow: none; color: var(--muted); }
+.btn.ghost:hover { background: rgba(47,124,246,.08); color: var(--ink); }
+.btn:disabled { box-shadow: 0 3px 0 var(--line-d); }
+.btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.icon-btn { display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--line); background: #fff; color: var(--muted); box-shadow: 0 3px 0 var(--line-d); transition: color .15s, background .15s, border-color .15s; }
+.icon-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--line-d); }
+.icon-btn.danger:hover, .icon-btn.danger:focus-visible { color: #e5484d; background: #fff1f1; border-color: #f5c2c4; }
+.icon-btn:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+/* 카드 · 창 */
+.overlay { background: linear-gradient(180deg, rgba(196,229,255,.55), rgba(140,196,255,.35)); }
+.card { background: rgba(255,255,255,.95); border: 2px solid rgba(255,255,255,.9); border-radius: 26px;
+  box-shadow: 0 22px 50px rgba(31,80,170,.20), 0 2px 0 rgba(255,255,255,.9) inset; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.card h2 { color: var(--ink); }
+.field input { border: 2px solid var(--line); border-radius: 14px; }
+.field input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(47,124,246,.18); }
+.types span { border: 2px solid var(--line); border-radius: 16px; }
+.types input:checked + span { background: #eaf3ff; box-shadow: inset 0 0 0 2px var(--blue); border-color: var(--blue); }
+.account, .howto, .recipe, #roomInfo { background: var(--paper-2); border-radius: 16px; }
+.save { background: #fff; border: 2px solid var(--line); border-radius: 16px; grid-template-columns: 96px 1fr auto auto; }
+.save img { border: 0; border-radius: 10px; box-shadow: 0 0 0 2px var(--line); }
+#toast { border: 0; border-radius: 14px; box-shadow: 0 10px 24px rgba(31,80,170,.22); }
+.chip { background: rgba(255,255,255,.94); border: 0; border-radius: 12px; box-shadow: 0 4px 12px rgba(20,40,80,.15); }
+.tab { border: 2px solid var(--line); border-radius: 12px; }
+.tab.on { background: var(--blue); border-color: var(--blue); }
+.note-line { color: var(--blue-d); }
+.ing { color: var(--blue-d); }
+.sw.on { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--blue); }
+.avatar-pv i { border-color: var(--ink); }
+
+/* ---------- 처음 화면 ---------- */
+#title.title-screen { display: flex; padding: 18px 16px 24px; }
+.title-wrap { margin: auto; width: min(100%, 880px); }
+.hero { text-align: center; margin-bottom: 18px; }
+.logo { display: inline-flex; align-items: center; gap: .18em; margin: 0; font-family: 'Black Han Sans', 'Do Hyeon', sans-serif; font-weight: 400;
+  font-size: clamp(2.7rem, 10vw, 4.8rem); line-height: 1; color: var(--ink); text-shadow: none; letter-spacing: .01em;
+  filter: drop-shadow(0 6px 0 rgba(23,87,184,.18)); }
+.logo-cubes { width: 1.25em; height: 1.15em; flex: 0 0 auto; }
+.logo-text { -webkit-text-stroke: .16em #fff; paint-order: stroke fill; }
+.logo-text b { font-weight: 400; color: var(--blue); }
+.pill { display: inline-flex; align-items: center; gap: .55em; margin: 14px 0 0; padding: .55em 1.2em; border-radius: 999px;
+  background: rgba(255,255,255,.95); box-shadow: 0 8px 20px rgba(31,80,170,.16); color: var(--ink); font-size: clamp(.92rem, 3.4vw, 1.15rem); }
+.pill b { font-weight: 400; color: var(--blue); }
+.pill i { font-style: normal; color: var(--yellow); font-size: 1.2em; text-shadow: 0 1px 0 #d99a00; }
+.title-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 20px; align-items: start; }
+.main-card { width: 100%; max-height: none; overflow: visible; }
+.main-card .btn.wide:first-of-type { margin-top: 12px; }
+.features { display: grid; gap: 14px; }
+.feat { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 22px; background: rgba(255,255,255,.95);
+  box-shadow: 0 14px 30px rgba(31,80,170,.16); }
+.feat svg { width: 54px; height: 54px; flex: 0 0 auto; }
+.feat b { display: block; font-family: 'Black Han Sans', 'Do Hyeon', sans-serif; font-weight: 400; font-size: 1.2rem; color: var(--ink); }
+.feat small { display: block; color: var(--muted); font-size: .85rem; margin-top: 2px; line-height: 1.4; }
+.feat:nth-child(2) { background: linear-gradient(135deg, #fffaf0, #fff3d6); }
+.feat:nth-child(1) { background: linear-gradient(135deg, #ffffff, #eaf3ff); }
+.feat:nth-child(3) { background: linear-gradient(135deg, #ffffff, #f0f0ff); }
+.site a { color: var(--blue-d); }
+.site a .ic { margin-right: .25em; }
+#savesWrap h2 { margin-bottom: 10px; }
+.save .btn.small { white-space: nowrap; }
+@media (max-width: 860px) {
+  .title-grid { grid-template-columns: 1fr; }
+  .features { grid-row: 1; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .feat { flex-direction: column; text-align: center; gap: 6px; padding: 12px 8px; border-radius: 18px; }
+  .feat svg { width: 40px; height: 40px; }
+  .feat b { font-size: .95rem; }
+  .feat small { font-size: .72rem; }
+  .main-card { margin: 0 auto; max-width: 520px; }
+}
+@media (max-width: 420px) {
+  .feat small { display: none; }
+  .save { grid-template-columns: 72px 1fr auto auto; gap: 8px; }
+  .save img { width: 72px; }
+  .save .btn.small { padding: .35em .55em; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero { margin-bottom: 10px; }
+  .logo { font-size: 2.6rem; }
+  .pill { margin-top: 8px; }
+  .feat small { display: none; }
+}
+.save [data-act] { grid-row: auto; grid-column: auto; }
+/* 처음 화면 다듬기 */
+.hero { display: flex; flex-direction: column; align-items: center; }
+.logo .logo-text { color: var(--ink); -webkit-text-stroke: 0;
+  text-shadow: 3px 0 0 #fff, -3px 0 0 #fff, 0 3px 0 #fff, 0 -3px 0 #fff, 2px 2px 0 #fff, -2px 2px 0 #fff, 2px -2px 0 #fff, -2px -2px 0 #fff,
+    0 7px 0 rgba(23,87,184,.22); }
+.logo .logo-text b { color: var(--blue); }
+.logo { filter: none; }
+@media (max-width: 860px) {
+  .feat { padding: 10px 6px; gap: 4px; }
+  .feat svg { width: 32px; height: 32px; }
+  .feat b { font-size: .85rem; line-height: 1.25; }
+}
+@media (max-width: 420px) {
+  .save .btn.small.primary { width: 40px; height: 38px; padding: 0; display: inline-grid; place-items: center; }
+  .save .btn.small.primary .ic { margin: 0; }
+  .save .btn.small.primary .lbl { display: none; }
+  .save small { font-size: .75rem; }
+}
+.account, .howto .cols, .surv-help, #roomInfo p { color: var(--ink); }
+.title-grid { grid-template-columns: minmax(0, 1fr) 310px; }
+@media (max-width: 860px) { .title-grid { grid-template-columns: 1fr; } }
+@media (max-height: 520px) and (orientation: landscape) { .features { display: none; } }
 </style>
 <script>
 // ▼ Firebase 설정 (로그인 · 클라우드 저장 · 같이 짓기). 비워 두면 혼자 하기 + 이 기기 저장만 됩니다.
@@ -325,22 +452,35 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
 </div>
 
 <!-- 타이틀 -->
-<section id="title" class="overlay" hidden>
-  <div class="card">
-    <h1 class="logo"><span>네모</span>건축가</h1>
-    <p class="tagline">블록을 하나씩 쌓아 나만의 세상을 지어 보세요</p>
-    <div id="account" class="account" hidden>
-      <span id="accountText"></span>
-      <button id="btnLogin" class="btn small">로그인 / 회원가입</button>
-      <button id="btnLogout" class="btn small ghost" hidden>로그아웃</button>
-    </div>
-    <button id="btnNew" class="btn primary wide">＋ 새 월드 만들기</button>
-    <button id="btnJoin" class="btn wide" hidden>👥 친구 방 참가하기</button>
-    <button id="btnSkin" class="btn wide">🎨 내 캐릭터 꾸미기</button>
-    <div id="savesWrap" hidden>
-      <h2>내 월드</h2>
-      <div id="saves"></div>
-    </div>
+<section id="title" class="overlay title-screen" hidden>
+  <div class="title-wrap">
+    <header class="hero">
+      <h1 class="logo">
+        <svg class="logo-cubes" viewBox="0 0 120 110" aria-hidden="true">
+          <g stroke="#23324a" stroke-width="5" stroke-linejoin="round">
+            <path d="M60 6 86 20 60 34 34 20Z" fill="#ffffff"/><path d="M34 20 60 34v28L34 48Z" fill="#cfe0ff"/><path d="M86 20 60 34v28l26-14Z" fill="#9cc1ff"/>
+            <path d="M33 52 59 66 33 80 7 66Z" fill="#ffe27a"/><path d="M7 66l26 14v26L7 92Z" fill="#ffc93c"/><path d="M59 66 33 80v26l26-14Z" fill="#f2a91a"/>
+            <path d="M87 52l26 14-26 14-26-14Z" fill="#7fb2ff"/><path d="M61 66l26 14v26L61 92Z" fill="#3b8cff"/><path d="M113 66 87 80v26l26-14Z" fill="#1f6fe5"/>
+          </g>
+        </svg>
+        <span class="logo-text"><b>네모</b>건축가</span>
+      </h1>
+      <p class="pill"><i>✦</i>블록을 쌓아 나만의 세상을 만드는 <b>웹 건축 게임</b><i>✦</i></p>
+    </header>
+    <div class="title-grid">
+      <div class="card main-card">
+        <div id="account" class="account" hidden>
+          <span id="accountText"></span>
+          <button id="btnLogin" class="btn small">로그인 / 회원가입</button>
+          <button id="btnLogout" class="btn small ghost" hidden>로그아웃</button>
+        </div>
+        <button id="btnNew" class="btn primary wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>새 월드 만들기</button>
+        <button id="btnJoin" class="btn wide" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-4.8 5.5-4.8s4.7 1.6 5.5 4.8"/><circle cx="17" cy="9" r="2.5"/><path d="M16.2 14.4c2.2.2 3.8 1.6 4.4 4.1"/></svg>친구 방 참가하기</button>
+        <button id="btnSkin" class="btn wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.3 0 1.9-1 1.4-2-.6-1.2.2-2.2 1.5-2.2H17a4 4 0 0 0 4-4C21 7.2 17 3 12 3Z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/></svg>내 캐릭터 꾸미기</button>
+        <div id="savesWrap" hidden>
+          <h2>내 월드</h2>
+          <div id="saves"></div>
+        </div>
     <details class="howto">
       <summary>조작 방법</summary>
       <div class="cols">
@@ -349,10 +489,26 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
       </div>
       <p class="surv-help"><b>⚔ 서바이벌</b> 블록을 꾹 눌러 캐면 가방에 모여요. <b>🛠 만들기</b>(PC는 E키)에서 통나무 → 판자 → 작업대 → 도구 순서로 만들어 보세요. 화로·용광로로 광석을 녹이고, 모루에서 철·강철·보석 도구를 만들고 고쳐요. 곡괭이는 돌과 광석, 도끼는 나무를 빨리 캐요. 음식은 놓기(🧱/우클릭)로 먹어요. 밤에는 '그림자 네모'를 조심하세요!</p>
     </details>
-    <p id="saveFoot" class="foot">작업한 월드는 이 브라우저에 자동 저장돼요</p>
-    <div class="site">
-      <a href="https://nemo-builder.pages.dev/" target="_blank" rel="noopener">🌐 nemo-builder.pages.dev</a>
-      <button id="btnShare" class="btn small">🔗 주소 공유</button>
+        <p id="saveFoot" class="foot">작업한 월드는 이 브라우저에 자동 저장돼요</p>
+        <div class="site">
+          <a href="https://nemo-builder.pages.dev/" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3Z"/></svg>nemo-builder.pages.dev</a>
+          <button id="btnShare" class="btn small"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>주소 공유</button>
+        </div>
+      </div>
+      <aside class="features" aria-label="네모건축가의 특징">
+        <div class="feat">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="12" width="44" height="30" rx="4" fill="#3b8cff" stroke="#23324a" stroke-width="3.5"/><rect x="15" y="17" width="34" height="20" rx="2" fill="#8fc1ff"/><path d="M4 46h56l-4 7H8Z" fill="#cfe0ff" stroke="#23324a" stroke-width="3.5" stroke-linejoin="round"/></svg>
+          <div><b>웹에서 바로 플레이</b><small>설치 없이 간편하게!</small></div>
+        </div>
+        <div class="feat">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#23324a" stroke-width="3"><ellipse cx="24" cy="44" rx="15" ry="6" fill="#ffc93c"/><path d="M9 38v6c0 3.3 6.7 6 15 6s15-2.7 15-6v-6" fill="#f2a91a"/><ellipse cx="24" cy="38" rx="15" ry="6" fill="#ffe27a"/><ellipse cx="42" cy="28" rx="14" ry="5.5" fill="#ffc93c"/><path d="M28 22v6c0 3 6.3 5.5 14 5.5S56 31 56 28v-6" fill="#f2a91a"/><ellipse cx="42" cy="22" rx="14" ry="5.5" fill="#ffe27a"/></g><path d="M8 56 56 8" stroke="#ef4d5a" stroke-width="6" stroke-linecap="round"/></svg>
+          <div><b>완전 무료</b><small>비용 부담 없이 즐겨요!</small></div>
+        </div>
+        <div class="feat">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#23324a" stroke-width="3" stroke-linejoin="round"><path d="M12 18 18 12 52 46 46 52Z" fill="#8fc1ff"/><path d="M50 12l4 4-30 30-8 2 2-8Z" fill="#ffc93c"/><path d="M16 40l8 8" fill="none"/><path d="M14 48l2-8 8 8Z" fill="#fbe3c8"/></g><path d="M22 18l3 3M28 24l3 3M34 30l3 3M40 36l3 3" stroke="#23324a" stroke-width="2.5" stroke-linecap="round"/></svg>
+          <div><b>자유로운 건축</b><small>블록을 쌓아 나만의 세상을 만들어요!</small></div>
+        </div>
+      </aside>
     </div>
   </div>
 </section>
@@ -3639,7 +3795,8 @@ async function renderSaves() {
     card.className = "save";
     const date = new Date(w.updated).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
     card.innerHTML = `<img alt="" src="${w.thumb || ""}"><div class="info"><b></b><small>${w.mode === "survival" ? "⚔ 서바이벌 · " : ""}${w.where === "cloud" ? "☁ 클라우드" : "💻 이 기기"} · ${date}</small></div>
-      <button class="btn small" data-act="load">이어하기</button><button class="btn small ghost" data-act="del" aria-label="삭제">🗑</button>`;
+      <button class="btn small primary" data-act="load"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z" fill="currentColor"/></svg><span class="lbl">이어하기</span></button>
+      <button class="icon-btn danger" data-act="del" aria-label="월드 삭제" title="월드 삭제"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6.5 7l1 12.5h9l1-12.5"/><path d="M10.2 11v5.5M13.8 11v5.5"/></svg></button>`;
     card.querySelector("b").textContent = w.name;
     card.querySelector("[data-act=load]").onclick = () => busy(async () => {
       const saved = w.where === "cloud" ? deserialize(await loadCloud(w.id)) : loadWorld(w.id);
