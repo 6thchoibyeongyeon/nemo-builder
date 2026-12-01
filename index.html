@@ -493,6 +493,20 @@ body.touch .offer kbd { display: none; }
   #hearts { top: calc(max(10px, env(safe-area-inset-top)) + 100px); }
   .offer { top: calc(max(10px, env(safe-area-inset-top)) + 132px); }
 }
+/* 9면 그림 그리기 + 3D 미리보기 */
+#skinCanvas { cursor: grab; touch-action: none; image-rendering: auto; }
+#skinCanvas:active { cursor: grabbing; }
+.pv-hint { color: var(--muted); font-size: .78rem; margin-top: -4px; }
+.surf-tabs { display: grid; gap: 6px; margin-bottom: 10px; }
+.surf-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.surf-row b { font-weight: 400; color: var(--muted); font-size: .85rem; width: 2.4em; }
+.surf-row .tab { padding: 5px 10px; }
+.surf-row .tab.has::after { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--yellow); margin-left: 4px; }
+.art-grid { background-size: 100% 100%; image-rendering: pixelated; }
+.art-grid i { border-color: rgba(255,255,255,.35); }
+.paint-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.paint-btns .btn { margin-top: 10px; }
+@media (max-width: 640px) { .pv-hint { grid-column: 1; } }
 </style>
 <script>
 // ▼ Firebase 설정 (로그인 · 클라우드 저장 · 같이 짓기). 비워 두면 혼자 하기 + 이 기기 저장만 됩니다.
@@ -726,7 +740,8 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
     <div class="craft-head"><h2>🎨 내 캐릭터 만들기</h2><button id="btnSkinDone" type="button" class="btn small primary">완료</button></div>
     <div class="skin-grid">
       <div class="skin-left">
-        <canvas id="skinCanvas" width="180" height="300" aria-label="내 캐릭터 미리보기"></canvas>
+        <canvas id="skinCanvas" width="180" height="300" aria-label="내 캐릭터 미리보기 (끌어서 돌려 보기)"></canvas>
+        <small class="pv-hint">↔ 끌어서 돌려 보세요</small>
         <label class="field">이름표<input id="skinNick" maxlength="12" placeholder="닉네임" autocomplete="nickname"></label>
         <div class="row2"><button id="skinRandom" type="button" class="btn small">🎲 랜덤</button><button id="skinReset" type="button" class="btn small">↺ 처음대로</button></div>
       </div>
@@ -737,10 +752,11 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
         <p class="label">눈</p><div id="eyesOpt" class="opts"></div>
         <p class="label">입</p><div id="mouthOpt" class="opts"></div>
         <p class="label">모자</p><div id="hatOpt" class="opts text"></div>
-        <p class="label">옷 그림 그리기 <small>칸을 누르거나 끌어서 칠해요</small></p>
+        <p class="label">그림 그리기 <small>그릴 면을 고르고 칸을 누르거나 끌어서 칠해요</small></p>
+        <div id="surfTabs" class="surf-tabs"></div>
         <div class="paint">
           <div id="artGrid" class="art-grid" aria-label="옷 그림 8x8 칸"></div>
-          <div><div id="brushSw" class="swatches left"></div><button id="artClear" type="button" class="btn small">다 지우기</button></div>
+          <div><div id="brushSw" class="swatches left"></div><div class="paint-btns"><button id="artClear" type="button" class="btn small">이 면 지우기</button><button id="artCopy" type="button" class="btn small">옆·뒤에도 똑같이</button></div></div>
         </div>
       </div>
     </div>
@@ -2867,8 +2883,56 @@ function normSkin(s) {
   s = s || {};
   const out = { ...DEFAULT_SKIN, ...s };
   for (const k of ["eyes", "mouth", "hat"]) out[k] = Math.max(0, Math.min(3, +out[k] || 0));
-  out.art = typeof out.art === "string" ? out.art.replace(/[^.0-9a-f]/g, ".").slice(0, 64) : "";
+  const clean = (v) => typeof v === "string" ? v.replace(/[^.0-9a-f]/g, ".").slice(0, 64) : "";
+  out.art = clean(out.art);
+  const paint = {};
+  for (const k of PAINT_KEYS) if (k !== "bf") {
+    const v = clean(out.paint?.[k]);
+    if (v.replace(/\./g, "")) paint[k] = v;
+  }
+  out.paint = paint;
   return out;
+}
+var SURFACES = {
+  head: [["hf", "앞"], ["hb", "뒤"], ["hl", "왼쪽"], ["hr", "오른쪽"], ["ht", "위"]],
+  body: [["bf", "앞"], ["bb", "뒤"], ["bl", "왼쪽"], ["br", "오른쪽"]]
+};
+var PAINT_KEYS = ["hf", "hb", "hl", "hr", "ht", "bf", "bb", "bl", "br"];
+var getPaint = (sk, key) => (key === "bf" ? sk.art : sk.paint?.[key]) || "";
+function setPaint(sk, key, v) {
+  if (key === "bf") sk.art = v;
+  else {
+    sk.paint = { ...sk.paint || {} };
+    sk.paint[key] = v;
+  }
+}
+function drawSurfaceBase(g, sk, key) {
+  const R2 = (c, x, y, w, h) => {
+    g.fillStyle = c;
+    g.fillRect(x, y, w, h);
+  };
+  if (key === "hf") return drawFace(g, sk);
+  if (key === "hb") {
+    R2(sk.hair, 0, 0, 32, 26);
+    R2(sk.face, 0, 26, 32, 6);
+    return;
+  }
+  if (key === "hl" || key === "hr") {
+    R2(sk.face, 0, 0, 32, 32);
+    R2(sk.hair, 0, 0, 32, 11);
+    R2(sk.hair, key === "hl" ? 0 : 20, 11, 12, 10);
+    return;
+  }
+  if (key === "ht") return R2(sk.hair, 0, 0, 32, 32);
+  R2(sk.shirt, 0, 0, 32, 32);
+}
+function drawPaint(g, str) {
+  for (let i = 0; i < 64; i++) {
+    const ch = str[i];
+    if (!ch || ch === ".") continue;
+    g.fillStyle = PALETTE[parseInt(ch, 16)];
+    g.fillRect(i % 8 * 4, Math.floor(i / 8) * 4, 4, 4);
+  }
 }
 var SHADE = [0.8, 0.8, 1, 0.55, 0.68, 0.68];
 function drawFace(g, sk) {
@@ -2944,80 +3008,6 @@ function drawFace(g, sk) {
       arc(16, 20, 3, 0.25, Math.PI - 0.25);
   }
 }
-function drawArt(g, art, x, y, cell) {
-  for (let i = 0; i < 64; i++) {
-    const ch = art[i];
-    if (!ch || ch === ".") continue;
-    g.fillStyle = PALETTE[parseInt(ch, 16)];
-    g.fillRect(x + i % 8 * cell, y + Math.floor(i / 8) * cell, cell, cell);
-  }
-}
-function drawAvatarFront(cv, s) {
-  const sk = normSkin(s), g = cv.getContext("2d"), W2 = cv.width;
-  g.clearRect(0, 0, W2, cv.height);
-  g.imageSmoothingEnabled = false;
-  const u = W2 / 180, R2 = (x, y, w, h, c) => {
-    g.fillStyle = c;
-    g.fillRect(x * u, y * u, w * u, h * u);
-  };
-  const line = (x, y, w, h) => {
-    g.strokeStyle = "rgba(35,50,74,.35)";
-    g.lineWidth = 2 * u;
-    g.strokeRect(x * u, y * u, w * u, h * u);
-  };
-  R2(50, 200, 38, 62, sk.pants);
-  R2(92, 200, 38, 62, sk.pants);
-  R2(50, 262, 38, 22, sk.shoes);
-  R2(92, 262, 38, 22, sk.shoes);
-  line(50, 200, 38, 84);
-  line(92, 200, 38, 84);
-  for (const x of [14, 136]) {
-    R2(x, 108, 30, 46, sk.shirt);
-    R2(x, 154, 30, 46, sk.face);
-    line(x, 108, 30, 92);
-  }
-  R2(46, 108, 88, 92, sk.shirt);
-  line(46, 108, 88, 92);
-  if (sk.art) drawArt(g, sk.art, 58 * u, 120 * u, 8 * u);
-  const f = document.createElement("canvas");
-  f.width = f.height = 32;
-  drawFace(f.getContext("2d"), sk);
-  g.drawImage(f, 50 * u, 28 * u, 80 * u, 80 * u);
-  line(50, 28, 80, 80);
-  if (sk.hat === 1) {
-    R2(46, 14, 88, 22, sk.hatColor);
-    R2(46, 32, 104, 8, sk.hatColor);
-    line(46, 14, 88, 22);
-  }
-  if (sk.hat === 2) {
-    g.fillStyle = "#f5c93a";
-    g.beginPath();
-    g.moveTo(54 * u, 30 * u);
-    g.lineTo(54 * u, 8 * u);
-    g.lineTo(72 * u, 20 * u);
-    g.lineTo(90 * u, 2 * u);
-    g.lineTo(108 * u, 20 * u);
-    g.lineTo(126 * u, 8 * u);
-    g.lineTo(126 * u, 30 * u);
-    g.closePath();
-    g.fill();
-    R2(86, 18, 8, 8, "#e8615e");
-  }
-  if (sk.hat === 3) {
-    g.fillStyle = sk.hatColor;
-    g.beginPath();
-    g.moveTo(104 * u, 30 * u);
-    g.lineTo(88 * u, 16 * u);
-    g.lineTo(88 * u, 44 * u);
-    g.closePath();
-    g.moveTo(104 * u, 30 * u);
-    g.lineTo(120 * u, 16 * u);
-    g.lineTo(120 * u, 44 * u);
-    g.closePath();
-    g.fill();
-    R2(99, 25, 10, 10, sk.hatColor);
-  }
-}
 var canvasTex = (draw) => {
   const cv = document.createElement("canvas");
   cv.width = cv.height = 32;
@@ -3067,30 +3057,14 @@ function label(text) {
 }
 function createAvatar(name, s) {
   const sk = normSkin(s), group = new THREE2.Group();
-  const faceT = canvasTex((g) => drawFace(g, sk));
-  const hairT = canvasTex((g) => {
-    g.fillStyle = sk.face;
-    g.fillRect(0, 0, 32, 32);
-    g.fillStyle = sk.hair;
-    g.fillRect(0, 0, 32, 11);
+  const surf2 = (key) => canvasTex((g) => {
+    drawSurfaceBase(g, sk, key);
+    drawPaint(g, getPaint(sk, key));
   });
-  const backT = canvasTex((g) => {
-    g.fillStyle = sk.hair;
-    g.fillRect(0, 0, 32, 26);
-    g.fillStyle = sk.face;
-    g.fillRect(0, 26, 32, 6);
-  });
-  const bodyT = canvasTex((g) => {
-    g.fillStyle = sk.shirt;
-    g.fillRect(0, 0, 32, 32);
-    if (sk.art) drawArt(g, sk.art, 4, 4, 3);
-  });
-  const headMats = [mat(hairT, 0.8), mat(hairT, 0.8), mat(sk.hair, 1), mat(sk.face, 0.55), mat(backT, 0.68), mat(faceT, 0.68)];
-  headMats[5].color.setScalar(1);
-  headMats[5].userData.base = headMats[5].color.clone();
+  const headMats = [mat(surf2("hr"), 0.85), mat(surf2("hl"), 0.85), mat(surf2("ht"), 1), mat(sk.face, 0.55), mat(surf2("hb"), 0.8), mat(surf2("hf"), 1)];
   const head = box2(0.5, 0.5, 0.5, headMats);
   head.position.y = 1.56;
-  const body = box2(0.54, 0.62, 0.3, boxMats(sk.shirt, bodyT), 0.99);
+  const body = box2(0.54, 0.62, 0.3, [mat(surf2("br"), 0.8), mat(surf2("bl"), 0.8), mat(sk.shirt, 1), mat(sk.shirt, 0.55), mat(surf2("bb"), 0.72), mat(surf2("bf"), 1)], 0.99);
   const limb = (x, y, top, bottom, topH, botH, w = 0.2, d = 0.24) => {
     const pivot = new THREE2.Group();
     pivot.position.set(x, y, 0);
@@ -4514,16 +4488,103 @@ var faceIcon = (over) => {
   drawFace(c.getContext("2d"), { ...skin, ...over });
   return c.toDataURL();
 };
+var surf = "bf";
+var SURF_VIEW = { hf: [Math.PI, 0], bf: [Math.PI, 0], hb: [0, 0], bb: [0, 0], hl: [Math.PI / 2, 0], bl: [Math.PI / 2, 0], hr: [-Math.PI / 2, 0], br: [-Math.PI / 2, 0], ht: [Math.PI, 1] };
+var pv = { r: null, scene: null, cam: null, av: null, key: "", yaw: Math.PI, ty: Math.PI, tilt: 0, tt: 0, drag: null, running: false };
+function pvInit() {
+  if (pv.r) return;
+  const cv = $("skinCanvas");
+  pv.r = new THREE4.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+  pv.r.setPixelRatio(Math.min(devicePixelRatio, 2));
+  pv.scene = new THREE4.Scene();
+  pv.cam = new THREE4.PerspectiveCamera(30, 0.6, 0.1, 50);
+  cv.addEventListener("pointerdown", (e) => {
+    pv.drag = e.clientX;
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (pv.drag === null) return;
+    pv.ty += (e.clientX - pv.drag) * 0.012;
+    pv.yaw = pv.ty;
+    pv.drag = e.clientX;
+  });
+  const up = () => {
+    pv.drag = null;
+  };
+  cv.addEventListener("pointerup", up);
+  cv.addEventListener("pointercancel", up);
+}
+function pvUpdate() {
+  const key = JSON.stringify(skin);
+  if (pv.av && key === pv.key) return;
+  pv.key = key;
+  if (pv.av) {
+    pv.scene.remove(pv.av.group);
+    disposeAvatar(pv.av);
+  }
+  pv.av = createAvatar("", skin);
+  pv.av.tag.visible = false;
+  pv.scene.add(pv.av.group);
+}
+function pvLoop() {
+  if ($("skin").hidden) {
+    pv.running = false;
+    return;
+  }
+  requestAnimationFrame(pvLoop);
+  const cv = $("skinCanvas"), w = cv.clientWidth, h = cv.clientHeight;
+  if (cv.width !== Math.round(w * pv.r.getPixelRatio())) {
+    pv.r.setSize(w, h, false);
+    pv.cam.aspect = w / h;
+    pv.cam.updateProjectionMatrix();
+  }
+  let d = pv.ty - pv.yaw;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  pv.yaw += d * 0.15;
+  pv.tilt += (pv.tt - pv.tilt) * 0.15;
+  pv.av.group.rotation.y = pv.yaw;
+  pv.cam.position.set(0, 1.05 + pv.tilt * 2.4, 4.3 - pv.tilt * 2.3);
+  pv.cam.lookAt(0, 1 + pv.tilt * 0.45, 0);
+  pv.r.render(pv.scene, pv.cam);
+}
+function pvShow() {
+  pvInit();
+  pvUpdate();
+  if (!pv.running) {
+    pv.running = true;
+    requestAnimationFrame(pvLoop);
+  }
+}
+function faceTo(key) {
+  const [y, t] = SURF_VIEW[key];
+  let d = y - pv.ty;
+  d = Math.atan2(Math.sin(d), Math.cos(d));
+  pv.ty += d;
+  pv.tt = t;
+}
 function renderArt() {
-  const art = (skin.art || "").padEnd(64, ".");
-  $("artGrid").style.setProperty("--shirt", skin.shirt);
+  const art = getPaint(skin, surf).padEnd(64, ".");
+  const base = document.createElement("canvas");
+  base.width = base.height = 32;
+  const g = base.getContext("2d");
+  g.imageSmoothingEnabled = false;
+  drawSurfaceBase(g, skin, surf);
+  $("artGrid").style.backgroundImage = `url(${base.toDataURL()})`;
   $("artGrid").querySelectorAll("i").forEach((el, i) => {
     el.style.background = art[i] === "." ? "" : PALETTE[parseInt(art[i], 16)];
   });
-  drawAvatarFront($("skinCanvas"), skin);
+  pvShow();
 }
 function renderSkin() {
-  drawAvatarFront($("skinCanvas"), skin);
+  pvShow();
+  $("surfTabs").innerHTML = Object.entries(SURFACES).map(([part2, list]) => `<div class="surf-row"><b>${part2 === "head" ? "머리" : "몸"}</b>${list.map(([k, n]) => `<button type="button" class="tab${k === surf ? " on" : ""}${getPaint(skin, k).replace(/\./g, "") ? " has" : ""}" data-surf="${k}">${n}</button>`).join("")}</div>`).join("");
+  $("surfTabs").querySelectorAll("[data-surf]").forEach((b) => {
+    b.onclick = () => {
+      surf = b.dataset.surf;
+      faceTo(surf);
+      renderSkin();
+    };
+  });
   $("partTabs").innerHTML = Object.entries(PARTS).map(([k, n]) => `<button type="button" class="tab${k === part ? " on" : ""}" data-part="${k}"><i class="dotc" style="background:${skin[k]}"></i>${n}</button>`).join("");
   $("partTabs").querySelectorAll("[data-part]").forEach((b) => {
     b.onclick = () => {
@@ -4542,7 +4603,7 @@ function renderSkin() {
   $("customColor").oninput = (e) => {
     skin[part] = e.target.value;
     e.target.parentElement.style.background = e.target.value;
-    drawAvatarFront($("skinCanvas"), skin);
+    pvShow();
   };
   $("customColor").onchange = () => {
     saveSkin();
@@ -4578,10 +4639,10 @@ $("artGrid").innerHTML = "<i></i>".repeat(64);
     const r2 = $("artGrid").getBoundingClientRect();
     const cx = Math.floor((e.clientX - r2.left) / r2.width * 8), cy = Math.floor((e.clientY - r2.top) / r2.height * 8);
     if (cx < 0 || cy < 0 || cx > 7 || cy > 7) return;
-    const art = (skin.art || "").padEnd(64, ".").split(""), i = cy * 8 + cx;
+    const art = getPaint(skin, surf).padEnd(64, ".").split(""), i = cy * 8 + cx;
     if (art[i] === brush) return;
     art[i] = brush;
-    skin.art = art.join("");
+    setPaint(skin, surf, art.join(""));
     renderArt();
   };
   $("artGrid").addEventListener("pointerdown", (e) => {
@@ -4603,9 +4664,16 @@ $("artGrid").innerHTML = "<i></i>".repeat(64);
   $("artGrid").addEventListener("pointercancel", stop);
 }
 $("artClear").onclick = () => {
-  skin.art = "";
+  setPaint(skin, surf, "");
   saveSkin();
   renderSkin();
+};
+$("artCopy").onclick = () => {
+  const src = getPaint(skin, surf), part2 = surf[0];
+  for (const [k] of SURFACES[part2 === "h" ? "head" : "body"]) if (k !== surf && k !== "ht" && k !== "hf") setPaint(skin, k, src);
+  saveSkin();
+  renderSkin();
+  toast("같은 그림을 옆면과 뒷면에도 칠했어요");
 };
 $("skinRandom").onclick = () => {
   const pick2 = (a) => a[Math.floor(Math.random() * a.length)];
@@ -4629,8 +4697,8 @@ $("skinNick").onchange = (e) => {
 };
 function openSkin(from) {
   skinBack = from;
-  renderSkin();
   show("skin");
+  renderSkin();
 }
 $("btnSkin").onclick = () => openSkin("title");
 $("btnSkinPause").onclick = () => openSkin("pause");
