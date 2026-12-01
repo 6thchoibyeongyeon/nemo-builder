@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://nemo-builder.pages.dev/">
 <meta property="og:description" content="블록을 쌓아 나만의 세상을 짓는 웹 건축 게임">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='6' fill='%236cbb3c'/%3E%3Crect y='6' width='16' height='10' fill='%238b5a2b'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 112'%3E%3Cg stroke='%2323324a' stroke-width='6' stroke-linejoin='round'%3E%3Cpath d='M60 6 86 20 60 34 34 20Z' fill='%23ffffff'/%3E%3Cpath d='M34 20 60 34v28L34 48Z' fill='%23cfe0ff'/%3E%3Cpath d='M86 20 60 34v28l26-14Z' fill='%239cc1ff'/%3E%3Cpath d='M33 52 59 66 33 80 7 66Z' fill='%23ffe27a'/%3E%3Cpath d='M7 66l26 14v26L7 92Z' fill='%23ffc93c'/%3E%3Cpath d='M59 66 33 80v26l26-14Z' fill='%23f2a91a'/%3E%3Cpath d='M87 52l26 14-26 14-26-14Z' fill='%237fb2ff'/%3E%3Cpath d='M61 66l26 14v26L61 92Z' fill='%233b8cff'/%3E%3Cpath d='M113 66 87 80v26l26-14Z' fill='%231f6fe5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Do+Hyeon&family=Jua&display=swap" rel="stylesheet">
@@ -402,6 +402,97 @@ html, body { background: #a9d6ff; }
 .title-grid { grid-template-columns: minmax(0, 1fr) 310px; }
 @media (max-width: 860px) { .title-grid { grid-template-columns: 1fr; } }
 @media (max-height: 520px) and (orientation: landscape) { .features { display: none; } }
+
+/* ---------- 캐릭터 만들기 · 시점 · 맞았을 때 ---------- */
+.skin-card { width: min(100%, 760px); }
+.skin-grid { display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: start; }
+.skin-left { display: grid; gap: 10px; justify-items: center; position: sticky; top: 0; }
+#skinCanvas { width: 180px; height: 300px; background: linear-gradient(180deg, #eaf4ff, #d6e8ff); border-radius: 18px; image-rendering: pixelated; }
+.skin-left .field { width: 100%; margin: 0; }
+.skin-left .row2 { width: 100%; margin: 0; }
+.skin-right .label { margin: 12px 0 6px; }
+.skin-right .label small { color: var(--muted); font-size: .78rem; margin-left: 4px; }
+.skin-right .label:first-child { margin-top: 0; }
+.dotc { display: inline-block; width: 14px; height: 14px; border-radius: 50%; margin-right: 5px; vertical-align: -2px; box-shadow: 0 0 0 2px #fff, 0 0 0 3px var(--line-d); }
+.swatches.left { justify-content: flex-start; margin-top: 8px; }
+.sw { width: 32px; height: 32px; border: 2px solid rgba(35,50,74,.25); }
+.sw.small { width: 26px; height: 26px; }
+.sw.custom { position: relative; overflow: hidden; background-image: conic-gradient(#e8615e, #f7c548, #5dbb63, #3fbfb3, #4f80e6, #9d7fd6, #e8615e) !important; }
+.sw.custom input { position: absolute; inset: -6px; opacity: 0; cursor: pointer; width: 150%; height: 150%; }
+.sw.eraser { background: #fff; font-size: .8rem; color: var(--muted); display: inline-grid; place-items: center; padding: 0; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { font: inherit; border: 2px solid var(--line); background: #fff; border-radius: 12px; padding: 4px; cursor: pointer; color: var(--ink); box-shadow: 0 3px 0 var(--line-d); }
+.opt img { width: 40px; height: 40px; display: block; image-rendering: pixelated; border-radius: 6px; }
+.opts.text .opt { padding: 8px 14px; }
+.opt.on { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
+.paint { display: grid; grid-template-columns: 176px 1fr; gap: 14px; align-items: start; }
+.paint .btn { margin-top: 10px; }
+.art-grid { display: grid; grid-template-columns: repeat(8, 1fr); width: 176px; height: 176px; border-radius: 12px; overflow: hidden; touch-action: none; cursor: crosshair;
+  background: var(--shirt, #eef4ff); box-shadow: 0 0 0 2px var(--line); }
+.art-grid i { border: 1px solid rgba(35,50,74,.08); }
+.nickrow { margin: 8px 0 4px; }
+#hurtFx { box-shadow: none; background: radial-gradient(circle, rgba(255,60,60,.38) 30%, rgba(220,20,20,.65) 100%); }
+#hurtFx.on { animation: hurt .45s ease-out; }
+@media (max-width: 640px) {
+  .skin-grid { grid-template-columns: 1fr; }
+  .skin-left { position: static; grid-template-columns: 110px 1fr; align-items: center; justify-items: stretch; }
+  #skinCanvas { width: 110px; height: 183px; grid-row: span 2; }
+  .paint { grid-template-columns: 1fr; }
+  .art-grid { width: min(100%, 240px); height: auto; aspect-ratio: 1; }
+}
+.skin-grid > *, .skin-left > *, .skin-right > * { min-width: 0; }
+.skin-right .tabs { flex-wrap: wrap; overflow: visible; }
+@media (max-width: 640px) { .skin-left .row2 { grid-template-columns: 1fr; gap: 6px; } }
+
+/* ---------- 가방 · 교환 ---------- */
+.card h2.sub { margin: 18px 0 8px; font-size: 1.25rem; }
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; max-height: min(34dvh, 300px); overflow-y: auto; padding: 2px; }
+.inv-item { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; border: 2px solid var(--line); background: #fff; cursor: pointer;
+  font: inherit; color: var(--ink); box-shadow: 0 3px 0 var(--line-d); }
+.inv-item img { width: 40px; height: 40px; }
+.inv-item b { font-weight: 400; font-size: .85rem; text-align: center; line-height: 1.2; }
+.inv-item small { color: var(--muted); font-size: .72rem; }
+.inv-item.on { border-color: var(--blue); box-shadow: 0 0 0 2px var(--blue); }
+.empty-inv { grid-column: 1 / -1; color: var(--muted); text-align: center; }
+.field select { display: block; width: 100%; margin-top: 6px; font: inherit; font-size: 1rem; color: var(--ink); padding: .5em .6em;
+  border: 2px solid var(--line); border-radius: 14px; background: #fff; }
+.trade-row { display: grid; grid-template-columns: 1fr 90px; gap: 10px; }
+.trade-form .field { margin-bottom: 10px; }
+.field.num input { text-align: center; }
+.pending { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; font-size: .88rem; }
+.pending li { background: var(--paper-2); border-radius: 10px; padding: 8px 10px; }
+.offer { position: absolute; left: 50%; top: calc(max(10px, env(safe-area-inset-top)) + 80px); transform: translateX(-50%); z-index: 6;
+  width: min(92vw, 360px); background: rgba(255,255,255,.97); border-radius: 20px; padding: 14px 16px; text-align: center; pointer-events: auto;
+  box-shadow: 0 18px 40px rgba(31,80,170,.28); animation: pop .25s ease-out; }
+@keyframes pop { from { transform: translate(-50%, -8px); opacity: 0; } }
+.offer-items { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.offer-items img { width: 44px; height: 44px; }
+.offer-items b { color: var(--blue); font-size: 1.4rem; }
+.offer p { margin: 8px 0 4px; font-size: .95rem; }
+.offer-btns { display: flex; gap: 8px; justify-content: center; align-items: center; margin-top: 8px; }
+.offer kbd { font: inherit; font-size: .7rem; opacity: .7; margin-left: 4px; }
+body.touch .offer kbd { display: none; }
+#offerTimer { color: var(--muted); font-size: .8rem; min-width: 34px; }
+/* 좁은 폰: 위쪽 바를 두 줄로 (이름·방·시간·저장·메뉴 / 시점·가방·만들기) */
+@media (max-width: 480px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .topbar .chip { order: 1; }
+  #btnSave, #btnMenu { order: 2; }
+  .topbar::after { content: ''; order: 3; flex-basis: 100%; height: 0; }
+  #btnView, #btnInv, #btnCraft { order: 4; }
+  #btnView { margin-left: auto; }
+  #hearts { top: calc(max(10px, env(safe-area-inset-top)) + 92px); }
+  .offer { top: calc(max(10px, env(safe-area-inset-top)) + 124px); }
+}
+@media (max-width: 480px) {
+  .topbar .chip { order: 1; }
+  .topbar::after { order: 2; }
+  #btnView, #btnInv, #btnCraft, #btnSave, #btnMenu { order: 3; }
+  #btnSave { margin-left: 0; }
+  #btnView { margin-left: auto; }
+  #hearts { top: calc(max(10px, env(safe-area-inset-top)) + 100px); }
+  .offer { top: calc(max(10px, env(safe-area-inset-top)) + 132px); }
+}
 </style>
 <script>
 // ▼ Firebase 설정 (로그인 · 클라우드 저장 · 같이 짓기). 비워 두면 혼자 하기 + 이 기기 저장만 됩니다.
@@ -427,11 +518,18 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
   <div class="crosshair"></div>
   <div id="hurtFx"></div>
   <div id="hearts" hidden></div>
+  <div id="offer" class="offer" hidden role="dialog" aria-label="교환 제안">
+    <div class="offer-items"><img id="offerGive" alt=""><b id="offerArrow">⇄</b><img id="offerWant" alt=""></div>
+    <p id="offerText"></p><small id="offerNote" class="err"></small>
+    <div class="offer-btns"><button id="offerYes" type="button" class="btn small primary">받기 <kbd>Y</kbd></button><button id="offerNo" type="button" class="btn small">거절 <kbd>N</kbd></button><span id="offerTimer"></span></div>
+  </div>
   <div id="mineBar" hidden><i></i></div>
   <div class="topbar">
     <span id="worldName" class="chip"></span>
     <span id="roomChip" class="chip room" hidden></span>
     <span id="clock" class="chip clock" hidden>☀ 낮</span>
+    <button id="btnView" class="btn small" aria-label="시점 바꾸기" title="시점 바꾸기 (V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">시점</span></button>
+    <button id="btnInv" class="btn small surv-only" title="가방 (I)">🎒<span class="lbl"> 가방</span></button>
     <button id="btnCraft" class="btn small surv-only">🛠<span class="lbl"> 만들기</span></button>
     <button id="btnSave" class="btn small">💾<span class="lbl"> 저장</span></button>
     <button id="btnMenu" class="btn small" aria-label="메뉴">☰</button>
@@ -472,7 +570,8 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
         <div id="account" class="account" hidden>
           <span id="accountText"></span>
           <button id="btnLogin" class="btn small">로그인 / 회원가입</button>
-          <button id="btnLogout" class="btn small ghost" hidden>로그아웃</button>
+          <button id="btnRename" class="btn small" hidden>✏ 이름 바꾸기</button>
+      <button id="btnLogout" class="btn small ghost" hidden>로그아웃</button>
         </div>
         <button id="btnNew" class="btn primary wide"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>새 월드 만들기</button>
         <button id="btnJoin" class="btn wide" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.8-3.2 3-4.8 5.5-4.8s4.7 1.6 5.5 4.8"/><circle cx="17" cy="9" r="2.5"/><path d="M16.2 14.4c2.2.2 3.8 1.6 4.4 4.1"/></svg>친구 방 참가하기</button>
@@ -552,6 +651,7 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
       <button type="button" class="btn small" data-time="night">🌙 밤</button>
     </div>
     <div id="roomBox" class="roombox" hidden>
+      <label class="field nickrow">내 이름표 <small>(친구에게 보여요)</small><input id="roomNick" maxlength="12" placeholder="닉네임을 적어 주세요" autocomplete="nickname"></label>
       <div id="roomOpen"><button id="btnOpenRoom" class="btn wide">👥 친구와 같이 짓기 (방 열기)</button></div>
       <div id="roomInfo" hidden>
         <small>방 코드</small>
@@ -564,9 +664,49 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
         </div>
       </div>
     </div>
+    <button id="btnSkinPause" class="btn wide">🎨 캐릭터 꾸미기</button>
     <button id="btnSavePause" class="btn wide">💾 저장하기</button>
     <button id="btnTitle" class="btn ghost wide">처음 화면으로</button>
   </div>
+</section>
+
+<!-- 서바이벌: 가방 · 친구와 교환 -->
+<section id="inv" class="overlay" hidden>
+  <div class="card wide-card">
+    <div class="craft-head"><h2>🎒 가방</h2><button id="btnInvClose" type="button" class="btn small">닫기 ✕</button></div>
+    <p class="note-line">물건을 누르면 손에 들어요 · PC는 I키로 열고 닫아요</p>
+    <div id="invGrid" class="inv-grid"></div>
+    <h2 class="sub">🤝 친구와 교환</h2>
+    <p id="tradeNoRoom" class="foot">같이 짓기 방에 친구가 있으면 물건을 주고받을 수 있어요.</p>
+    <div id="tradeBox" hidden>
+      <p id="tradeNone" class="foot">방에 아직 친구가 없어요.</p>
+      <form id="tradeForm" class="trade-form">
+        <label class="field">누구에게<select id="tradeTo"></select></label>
+        <div class="trade-row">
+          <label class="field">내가 줄 것<select id="tradeGive"></select></label>
+          <label class="field num">개수<input id="tradeGiveN" type="number" min="1" value="1" inputmode="numeric"></label>
+        </div>
+        <div class="trade-row">
+          <label class="field">받고 싶은 것<select id="tradeWant"></select></label>
+          <label class="field num">개수<input id="tradeWantN" type="number" min="1" value="1" inputmode="numeric"></label>
+        </div>
+        <button class="btn primary wide" type="submit">📨 제안 보내기</button>
+        <ul id="tradePending" class="pending"></ul>
+        <p class="foot">보낸 물건은 친구가 답할 때까지 맡아 둬요. 거절하거나 30초 동안 답이 없으면 돌려받아요.</p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- 이름 바꾸기 -->
+<section id="nickDlg" class="overlay" hidden>
+  <form id="nickDlgForm" class="card narrow">
+    <h2>✏ 이름 바꾸기</h2>
+    <label class="field">닉네임 <small>(친구에게 보이는 이름)</small><input id="nickDlgInput" maxlength="12" autocomplete="nickname"></label>
+    <p id="nickDlgErr" class="err" role="alert"></p>
+    <button class="btn primary wide" type="submit">저장</button>
+    <button id="nickDlgCancel" type="button" class="btn ghost wide">돌아가기</button>
+  </form>
 </section>
 
 <!-- 서바이벌: 만들기 -->
@@ -580,14 +720,30 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
   </div>
 </section>
 
-<!-- 내 캐릭터 꾸미기 -->
+<!-- 내 캐릭터 만들기 -->
 <section id="skin" class="overlay" hidden>
-  <div class="card narrow center">
-    <h2>🎨 내 캐릭터</h2>
-    <div class="avatar-pv"><i id="pvHead"></i><i id="pvShirt"></i><i class="legs"></i></div>
-    <p class="label">옷 색</p><div id="shirtSw" class="swatches"></div>
-    <p class="label">피부색</p><div id="faceSw" class="swatches"></div>
-    <button id="btnSkinDone" class="btn primary wide">완료</button>
+  <div class="card wide-card skin-card">
+    <div class="craft-head"><h2>🎨 내 캐릭터 만들기</h2><button id="btnSkinDone" type="button" class="btn small primary">완료</button></div>
+    <div class="skin-grid">
+      <div class="skin-left">
+        <canvas id="skinCanvas" width="180" height="300" aria-label="내 캐릭터 미리보기"></canvas>
+        <label class="field">이름표<input id="skinNick" maxlength="12" placeholder="닉네임" autocomplete="nickname"></label>
+        <div class="row2"><button id="skinRandom" type="button" class="btn small">🎲 랜덤</button><button id="skinReset" type="button" class="btn small">↺ 처음대로</button></div>
+      </div>
+      <div class="skin-right">
+        <p class="label">색 바꾸기 <small>바꿀 곳을 고르고 색을 눌러요 · 🎨 칸은 아무 색이나</small></p>
+        <div id="partTabs" class="tabs"></div>
+        <div id="colorSw" class="swatches left"></div>
+        <p class="label">눈</p><div id="eyesOpt" class="opts"></div>
+        <p class="label">입</p><div id="mouthOpt" class="opts"></div>
+        <p class="label">모자</p><div id="hatOpt" class="opts text"></div>
+        <p class="label">옷 그림 그리기 <small>칸을 누르거나 끌어서 칠해요</small></p>
+        <div class="paint">
+          <div id="artGrid" class="art-grid" aria-label="옷 그림 8x8 칸"></div>
+          <div><div id="brushSw" class="swatches left"></div><button id="artClear" type="button" class="btn small">다 지우기</button></div>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -613,7 +769,7 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
     </div>
     <button type="button" id="btnGoogle" class="btn wide google"><b>G</b> Google로 계속하기</button>
     <div class="or"><span>또는 이메일로</span></div>
-    <label class="field">닉네임 <small>(회원가입할 때, 선택)</small><input id="nickInput" maxlength="12" autocomplete="nickname"></label>
+    <label class="field">닉네임 <small>(친구에게 보이는 이름 · 게스트도 정해요)</small><input id="nickInput" maxlength="12" autocomplete="nickname"></label>
     <label class="field">이메일<input id="emailInput" type="email" autocomplete="email" required></label>
     <label class="field">비밀번호 <small>(6자 이상)</small><input id="pwInput" type="password" autocomplete="current-password" required></label>
     <p id="loginErr" class="err" role="alert"></p>
@@ -2500,7 +2656,9 @@ __export(net_exports, {
   saveCloud: () => saveCloud,
   sendEdit: () => sendEdit,
   sendHit: () => sendHit,
+  sendMsg: () => sendMsg,
   sendPose: () => sendPose,
+  sendSkin: () => sendSkin,
   setNick: () => setNick,
   setPvp: () => setPvp,
   signupEmail: () => signupEmail
@@ -2620,6 +2778,12 @@ function enterRoom(code, h) {
     fb.onChildChanged(pref, (s) => s.key !== me && h.onPlayer(s.key, s.val())),
     fb.onChildRemoved(pref, (s) => h.onLeave(s.key)),
     fb.onValue(r(`rooms/${code}/pvp`), (s) => h.onPvp && h.onPvp(!!s.val())),
+    fb.onChildAdded(r(`roomMsgs/${code}/${me}`), (s) => {
+      const v = s.val();
+      fb.remove(s.ref).catch(() => {
+      });
+      h.onMsg && h.onMsg(v || {});
+    }),
     fb.onChildAdded(r(`roomHits/${code}/${me}`), (s) => {
       const v = s.val();
       fb.remove(s.ref).catch(() => {
@@ -2643,8 +2807,16 @@ function sendHit(target2, d, x, z) {
   if (room) fb.push(r(`roomHits/${room.code}/${target2}`), { f: user.uid, d, x, z, t: Date.now() }).catch(() => {
   });
 }
+function sendMsg(target2, msg) {
+  if (room) fb.push(r(`roomMsgs/${room.code}/${target2}`), { ...msg, f: user.uid, t: Date.now() }).catch(() => {
+  });
+}
 function sendPose(p) {
-  if (room) fb.set(room.meRef, p).catch(() => {
+  if (room) fb.update(room.meRef, p).catch(() => {
+  });
+}
+function sendSkin(skin2) {
+  if (room) fb.update(room.meRef, { s: skin2 }).catch(() => {
   });
 }
 function leaveRoom() {
@@ -2661,35 +2833,214 @@ var myId = () => user && user.uid;
 import * as THREE2 from "three";
 var COLORS = ["#e8615e", "#4f80e6", "#f7c548", "#5dbb63", "#f39abd", "#9d7fd6", "#f28c3a", "#3fbfb3"];
 var colorFor = (id) => COLORS[([...id].reduce((a, ch) => a * 31 + ch.charCodeAt(0) | 0, 7) >>> 0) % COLORS.length];
-var SHADE = [0.8, 0.8, 1, 0.55, 0.68, 0.68];
-function boxMats(hex) {
-  const c = new THREE2.Color(hex);
-  return SHADE.map((k) => new THREE2.MeshBasicMaterial({ color: c.clone().multiplyScalar(k) }));
+var PALETTE = [
+  "#ffffff",
+  "#23324a",
+  "#e8615e",
+  "#f28c3a",
+  "#f7c548",
+  "#5dbb63",
+  "#3fbfb3",
+  "#4f80e6",
+  "#9d7fd6",
+  "#f39abd",
+  "#8b5a2b",
+  "#fbe3c8",
+  "#9aa4b1",
+  "#2a2a33",
+  "#ffd34d",
+  "#c68642"
+];
+var DEFAULT_SKIN = {
+  hair: "#4a3426",
+  face: "#fbe3c8",
+  shirt: "#4f80e6",
+  pants: "#3a4a6b",
+  shoes: "#2a2a33",
+  eyes: 0,
+  mouth: 0,
+  hat: 0,
+  hatColor: "#e8615e",
+  art: ""
+};
+function normSkin(s) {
+  s = s || {};
+  const out = { ...DEFAULT_SKIN, ...s };
+  for (const k of ["eyes", "mouth", "hat"]) out[k] = Math.max(0, Math.min(3, +out[k] || 0));
+  out.art = typeof out.art === "string" ? out.art.replace(/[^.0-9a-f]/g, ".").slice(0, 64) : "";
+  return out;
 }
-function faceMat(face = "#fbe3c8") {
+var SHADE = [0.8, 0.8, 1, 0.55, 0.68, 0.68];
+function drawFace(g, sk) {
+  g.fillStyle = sk.face;
+  g.fillRect(0, 0, 32, 32);
+  g.fillStyle = sk.hair;
+  g.fillRect(0, 0, 32, 8);
+  g.fillRect(0, 8, 4, 7);
+  g.fillRect(28, 8, 4, 7);
+  g.fillRect(6, 8, 7, 3);
+  g.fillRect(19, 8, 7, 2);
+  const ink = "#2a2118";
+  g.fillStyle = ink;
+  g.strokeStyle = ink;
+  g.lineWidth = 2;
+  g.lineCap = "round";
+  const dot = (x, y, r2, c = ink) => {
+    g.fillStyle = c;
+    g.beginPath();
+    g.arc(x, y, r2, 0, 7);
+    g.fill();
+  };
+  const arc = (x, y, r2, a, b) => {
+    g.beginPath();
+    g.arc(x, y, r2, a, b);
+    g.stroke();
+  };
+  switch (sk.eyes) {
+    case 1:
+      arc(10, 18, 3, Math.PI * 1.15, Math.PI * 1.85);
+      arc(22, 18, 3, Math.PI * 1.15, Math.PI * 1.85);
+      break;
+    // 웃는 눈
+    case 2:
+      for (const x of [10, 22]) {
+        dot(x, 16, 3.6, "#ffffff");
+        dot(x, 16.5, 2.3);
+        dot(x - 0.9, 15.3, 0.9, "#ffffff");
+      }
+      break;
+    // 큰 눈
+    case 3:
+      dot(10, 16, 2.4);
+      arc(22, 17, 3, Math.PI * 1.15, Math.PI * 1.85);
+      break;
+    // 윙크
+    default:
+      dot(10, 16, 2.4);
+      dot(22, 16, 2.4);
+  }
+  dot(6.5, 21, 2, "#f2a0a0");
+  dot(25.5, 21, 2, "#f2a0a0");
+  g.fillStyle = ink;
+  g.strokeStyle = ink;
+  switch (sk.mouth) {
+    case 1:
+      g.beginPath();
+      g.arc(16, 21, 3.4, 0, Math.PI);
+      g.fill();
+      dot(16, 23.2, 1.4, "#f27b8a");
+      break;
+    // 활짝
+    case 2:
+      g.fillRect(13, 22.5, 6, 1.8);
+      break;
+    // 일자
+    case 3:
+      arc(14, 21.5, 2, 0.15, Math.PI - 0.15);
+      arc(18, 21.5, 2, 0.15, Math.PI - 0.15);
+      break;
+    // 고양이 입
+    default:
+      arc(16, 20, 3, 0.25, Math.PI - 0.25);
+  }
+}
+function drawArt(g, art, x, y, cell) {
+  for (let i = 0; i < 64; i++) {
+    const ch = art[i];
+    if (!ch || ch === ".") continue;
+    g.fillStyle = PALETTE[parseInt(ch, 16)];
+    g.fillRect(x + i % 8 * cell, y + Math.floor(i / 8) * cell, cell, cell);
+  }
+}
+function drawAvatarFront(cv, s) {
+  const sk = normSkin(s), g = cv.getContext("2d"), W2 = cv.width;
+  g.clearRect(0, 0, W2, cv.height);
+  g.imageSmoothingEnabled = false;
+  const u = W2 / 180, R2 = (x, y, w, h, c) => {
+    g.fillStyle = c;
+    g.fillRect(x * u, y * u, w * u, h * u);
+  };
+  const line = (x, y, w, h) => {
+    g.strokeStyle = "rgba(35,50,74,.35)";
+    g.lineWidth = 2 * u;
+    g.strokeRect(x * u, y * u, w * u, h * u);
+  };
+  R2(50, 200, 38, 62, sk.pants);
+  R2(92, 200, 38, 62, sk.pants);
+  R2(50, 262, 38, 22, sk.shoes);
+  R2(92, 262, 38, 22, sk.shoes);
+  line(50, 200, 38, 84);
+  line(92, 200, 38, 84);
+  for (const x of [14, 136]) {
+    R2(x, 108, 30, 46, sk.shirt);
+    R2(x, 154, 30, 46, sk.face);
+    line(x, 108, 30, 92);
+  }
+  R2(46, 108, 88, 92, sk.shirt);
+  line(46, 108, 88, 92);
+  if (sk.art) drawArt(g, sk.art, 58 * u, 120 * u, 8 * u);
+  const f = document.createElement("canvas");
+  f.width = f.height = 32;
+  drawFace(f.getContext("2d"), sk);
+  g.drawImage(f, 50 * u, 28 * u, 80 * u, 80 * u);
+  line(50, 28, 80, 80);
+  if (sk.hat === 1) {
+    R2(46, 14, 88, 22, sk.hatColor);
+    R2(46, 32, 104, 8, sk.hatColor);
+    line(46, 14, 88, 22);
+  }
+  if (sk.hat === 2) {
+    g.fillStyle = "#f5c93a";
+    g.beginPath();
+    g.moveTo(54 * u, 30 * u);
+    g.lineTo(54 * u, 8 * u);
+    g.lineTo(72 * u, 20 * u);
+    g.lineTo(90 * u, 2 * u);
+    g.lineTo(108 * u, 20 * u);
+    g.lineTo(126 * u, 8 * u);
+    g.lineTo(126 * u, 30 * u);
+    g.closePath();
+    g.fill();
+    R2(86, 18, 8, 8, "#e8615e");
+  }
+  if (sk.hat === 3) {
+    g.fillStyle = sk.hatColor;
+    g.beginPath();
+    g.moveTo(104 * u, 30 * u);
+    g.lineTo(88 * u, 16 * u);
+    g.lineTo(88 * u, 44 * u);
+    g.closePath();
+    g.moveTo(104 * u, 30 * u);
+    g.lineTo(120 * u, 16 * u);
+    g.lineTo(120 * u, 44 * u);
+    g.closePath();
+    g.fill();
+    R2(99, 25, 10, 10, sk.hatColor);
+  }
+}
+var canvasTex = (draw) => {
   const cv = document.createElement("canvas");
   cv.width = cv.height = 32;
   const g = cv.getContext("2d");
-  g.fillStyle = face;
-  g.fillRect(0, 0, 32, 32);
-  g.fillStyle = "#2a2118";
-  g.beginPath();
-  g.arc(10, 15, 2.6, 0, 7);
-  g.arc(22, 15, 2.6, 0, 7);
-  g.fill();
-  g.fillStyle = "#f2a0a0";
-  g.beginPath();
-  g.arc(7, 21, 2, 0, 7);
-  g.arc(25, 21, 2, 0, 7);
-  g.fill();
-  g.strokeStyle = "#2a2118";
-  g.lineWidth = 1.6;
-  g.beginPath();
-  g.arc(16, 19, 3, 0.2, Math.PI - 0.2);
-  g.stroke();
-  const tex = new THREE2.CanvasTexture(cv);
-  tex.colorSpace = THREE2.SRGBColorSpace;
-  return new THREE2.MeshBasicMaterial({ map: tex });
+  g.imageSmoothingEnabled = false;
+  draw(g);
+  const t = new THREE2.CanvasTexture(cv);
+  t.colorSpace = THREE2.SRGBColorSpace;
+  t.magFilter = THREE2.NearestFilter;
+  t.minFilter = THREE2.NearestFilter;
+  t.generateMipmaps = false;
+  return t;
+};
+function mat(colorOrTex, shade) {
+  const m = colorOrTex instanceof THREE2.Texture ? new THREE2.MeshBasicMaterial({ map: colorOrTex, color: new THREE2.Color(shade, shade, shade) }) : new THREE2.MeshBasicMaterial({ color: new THREE2.Color(colorOrTex).multiplyScalar(shade) });
+  m.userData.base = m.color.clone();
+  return m;
+}
+var boxMats = (col, front) => SHADE.map((k, i) => mat(i === 5 && front ? front : col, k));
+function box2(w, h, d, mats, y = 0) {
+  const m = new THREE2.Mesh(new THREE2.BoxGeometry(w, h, d), mats);
+  m.position.y = y;
+  return m;
 }
 function label(text) {
   const cv = document.createElement("canvas");
@@ -2697,10 +3048,10 @@ function label(text) {
   cv.height = 64;
   const g = cv.getContext("2d");
   g.font = "32px Jua, sans-serif";
-  const w = Math.min(240, g.measureText(text).width + 28);
-  g.fillStyle = "rgba(42,33,24,.72)";
+  const w = Math.min(244, g.measureText(text).width + 30);
+  g.fillStyle = "rgba(35,50,74,.78)";
   g.beginPath();
-  g.roundRect((256 - w) / 2, 8, w, 48, 14);
+  g.roundRect((256 - w) / 2, 8, w, 48, 16);
   g.fill();
   g.fillStyle = "#fff";
   g.textAlign = "center";
@@ -2708,25 +3059,113 @@ function label(text) {
   g.fillText(text, 128, 33);
   const tex = new THREE2.CanvasTexture(cv);
   tex.colorSpace = THREE2.SRGBColorSpace;
-  const sp = new THREE2.Sprite(new THREE2.SpriteMaterial({ map: tex, depthWrite: false }));
+  const sp = new THREE2.Sprite(new THREE2.SpriteMaterial({ map: tex, depthTest: false, depthWrite: false }));
   sp.scale.set(1.6, 0.4, 1);
-  sp.position.y = 2.15;
+  sp.position.y = 2.2;
+  sp.renderOrder = 10;
   return sp;
 }
-function makeAvatar(name, color, face) {
-  const group = new THREE2.Group();
-  const legs = new THREE2.Mesh(new THREE2.BoxGeometry(0.5, 0.6, 0.3), boxMats("#5a4a3a"));
-  legs.position.y = 0.3;
-  const bodyMats = boxMats(color);
-  const body = new THREE2.Mesh(new THREE2.BoxGeometry(0.62, 0.62, 0.36), bodyMats);
-  body.position.y = 0.91;
-  const headMats = boxMats(face || "#fbe3c8");
-  headMats[5] = faceMat(face);
-  const head = new THREE2.Mesh(new THREE2.BoxGeometry(0.56, 0.56, 0.56), headMats);
-  head.position.y = 1.5;
-  const tag = label(name);
-  group.add(legs, body, head, tag);
-  return { group, head, tag, name, bodyMats, color, face, flash: 0, target: null, yaw: 0 };
+function createAvatar(name, s) {
+  const sk = normSkin(s), group = new THREE2.Group();
+  const faceT = canvasTex((g) => drawFace(g, sk));
+  const hairT = canvasTex((g) => {
+    g.fillStyle = sk.face;
+    g.fillRect(0, 0, 32, 32);
+    g.fillStyle = sk.hair;
+    g.fillRect(0, 0, 32, 11);
+  });
+  const backT = canvasTex((g) => {
+    g.fillStyle = sk.hair;
+    g.fillRect(0, 0, 32, 26);
+    g.fillStyle = sk.face;
+    g.fillRect(0, 26, 32, 6);
+  });
+  const bodyT = canvasTex((g) => {
+    g.fillStyle = sk.shirt;
+    g.fillRect(0, 0, 32, 32);
+    if (sk.art) drawArt(g, sk.art, 4, 4, 3);
+  });
+  const headMats = [mat(hairT, 0.8), mat(hairT, 0.8), mat(sk.hair, 1), mat(sk.face, 0.55), mat(backT, 0.68), mat(faceT, 0.68)];
+  headMats[5].color.setScalar(1);
+  headMats[5].userData.base = headMats[5].color.clone();
+  const head = box2(0.5, 0.5, 0.5, headMats);
+  head.position.y = 1.56;
+  const body = box2(0.54, 0.62, 0.3, boxMats(sk.shirt, bodyT), 0.99);
+  const limb = (x, y, top, bottom, topH, botH, w = 0.2, d = 0.24) => {
+    const pivot = new THREE2.Group();
+    pivot.position.set(x, y, 0);
+    pivot.add(box2(w, topH, d, boxMats(top), -topH / 2), box2(w, botH, d, boxMats(bottom), -topH - botH / 2));
+    return pivot;
+  };
+  const armL = limb(-0.38, 1.28, sk.shirt, sk.face, 0.28, 0.3, 0.18, 0.22), armR = limb(0.38, 1.28, sk.shirt, sk.face, 0.28, 0.3, 0.18, 0.22);
+  const legL = limb(-0.135, 0.68, sk.pants, sk.shoes, 0.5, 0.18, 0.25, 0.28), legR = limb(0.135, 0.68, sk.pants, sk.shoes, 0.5, 0.18, 0.25, 0.28);
+  group.add(head, body, armL, armR, legL, legR);
+  if (sk.hat === 1) {
+    const hc = boxMats(sk.hatColor);
+    head.add(box2(0.54, 0.14, 0.54, hc, 0.3));
+    const brim = box2(0.54, 0.05, 0.22, boxMats(sk.hatColor), 0.25);
+    brim.position.z = -0.36;
+    head.add(brim);
+  }
+  if (sk.hat === 2) {
+    const gm = boxMats("#f5c93a");
+    head.add(box2(0.52, 0.1, 0.52, gm, 0.3));
+    for (const [x, z] of [[-0.2, -0.2], [0.2, -0.2], [-0.2, 0.2], [0.2, 0.2]]) {
+      const sp = box2(0.1, 0.14, 0.1, boxMats("#f5c93a"), 0.42);
+      sp.position.x = x;
+      sp.position.z = z;
+      head.add(sp);
+    }
+  }
+  if (sk.hat === 3) for (const x of [-0.14, 0.14]) {
+    const b = box2(0.16, 0.16, 0.06, boxMats(sk.hatColor), 0.3);
+    b.position.x = 0.12 + x;
+    b.position.z = 0;
+    head.add(b);
+  }
+  const tag = label(name || "플레이어");
+  group.add(tag);
+  const mats = [];
+  group.traverse((o) => {
+    if (o.isMesh) mats.push(...[].concat(o.material));
+  });
+  return { group, head, armL, armR, legL, legR, tag, mats, name, skinKey: JSON.stringify(sk), walk: 0, swing: 0, flash: 0, lastAct: null, lastHurt: null };
+}
+function setAvatarName(o, name) {
+  o.group.remove(o.tag);
+  o.tag.material.map.dispose();
+  o.tag.material.dispose();
+  o.tag = label(name);
+  o.group.add(o.tag);
+  o.name = name;
+}
+function disposeAvatar(o) {
+  o.group.traverse((m) => {
+    m.geometry?.dispose();
+    [].concat(m.material || []).forEach((x) => {
+      x.map?.dispose();
+      x.dispose();
+    });
+  });
+}
+var RED2 = new THREE2.Color(1, 0.18, 0.18);
+function animateAvatar(o, dt, speed, pitch = 0) {
+  o.walk += dt * Math.min(speed, 6) * 2.2;
+  const amp = Math.min(1, speed / 4) * 0.7;
+  const sw = Math.sin(o.walk) * amp;
+  o.legL.rotation.x = sw;
+  o.legR.rotation.x = -sw;
+  o.armL.rotation.x = -sw * 0.8;
+  if (o.swing > 0) {
+    o.swing = Math.max(0, o.swing - dt);
+    o.armR.rotation.x = -Math.sin((1 - o.swing / 0.3) * Math.PI) * 1.6;
+  } else o.armR.rotation.x = sw * 0.8;
+  o.head.rotation.x = pitch * 0.6;
+  if (o.flash > 0) {
+    o.flash -= dt;
+    const k = o.flash > 0 ? 0.75 : 0;
+    for (const m of o.mats) m.color.copy(m.userData.base).lerp(RED2.clone().multiplyScalar(Math.max(m.userData.base.r, m.userData.base.g, m.userData.base.b, 0.6)), k);
+  }
 }
 var Others = class {
   constructor(scene2) {
@@ -2739,36 +3178,32 @@ var Others = class {
   upsert(id, d) {
     if (!d || typeof d.x !== "number") return;
     let o = this.map.get(id);
-    if (o && (d.c && d.c !== o.color || d.k && d.k !== o.face)) {
+    const sk = normSkin(d.s || { shirt: d.c || colorFor(id), face: d.k }), key = JSON.stringify(sk);
+    if (o && o.skinKey !== key) {
       this.remove(id);
       o = null;
     }
     if (!o) {
-      o = makeAvatar(d.n || "친구", d.c || colorFor(id), d.k);
+      o = createAvatar(d.n || "친구", sk);
       o.group.position.set(d.x, d.y, d.z);
       o.yaw = d.r || 0;
+      o.lastAct = d.h ?? null;
+      o.lastHurt = d.u ?? null;
       this.scene.add(o.group);
       this.map.set(id, o);
     }
-    if (d.n && d.n !== o.name) {
-      o.group.remove(o.tag);
-      o.tag = label(d.n);
-      o.group.add(o.tag);
-      o.name = d.n;
-    }
+    if (d.n && d.n !== o.name) setAvatarName(o, d.n);
+    if (d.h !== void 0 && o.lastAct !== null && d.h !== o.lastAct) o.swing = 0.3;
+    if (d.u !== void 0 && o.lastHurt !== null && d.u !== o.lastHurt) o.flash = 0.35;
+    o.lastAct = d.h ?? o.lastAct;
+    o.lastHurt = d.u ?? o.lastHurt;
     o.target = d;
   }
   remove(id) {
     const o = this.map.get(id);
     if (!o) return;
     this.scene.remove(o.group);
-    o.group.traverse((m) => {
-      m.geometry?.dispose();
-      [].concat(m.material || []).forEach((x) => {
-        x.map?.dispose();
-        x.dispose();
-      });
-    });
+    disposeAvatar(o);
     this.map.delete(id);
   }
   clear() {
@@ -2776,13 +3211,16 @@ var Others = class {
   }
   flash(id) {
     const o = this.map.get(id);
-    if (o) o.flash = 0.25;
+    if (o) {
+      o.flash = 0.35;
+      o.swing = 0;
+    }
   }
   // 조준선에 맞은 플레이어 (가장 가까운 사람)
   hit(origin, dir, maxD) {
     let best = null, bestT = maxD;
     for (const [id, o] of this.map) {
-      const p = o.group.position, min = [p.x - 0.35, p.y, p.z - 0.35], max = [p.x + 0.35, p.y + 1.8, p.z + 0.35];
+      const p = o.group.position, min = [p.x - 0.4, p.y, p.z - 0.4], max = [p.x + 0.4, p.y + 1.85, p.z + 0.4];
       let t0 = 0, t1 = bestT, miss = false;
       for (let a = 0; a < 3; a++) {
         const or = origin.getComponent(a), d = dir.getComponent(a);
@@ -2810,19 +3248,16 @@ var Others = class {
     for (const o of this.map.values()) {
       const t = o.target;
       if (!t) continue;
-      o.group.position.x += (t.x - o.group.position.x) * k;
-      o.group.position.y += (t.y - o.group.position.y) * k;
-      o.group.position.z += (t.z - o.group.position.z) * k;
+      const p = o.group.position, ox = p.x, oz = p.z;
+      p.x += (t.x - p.x) * k;
+      p.y += (t.y - p.y) * k;
+      p.z += (t.z - p.z) * k;
+      const speed = Math.hypot(p.x - ox, p.z - oz) / Math.max(dt, 1e-3);
       let d = (t.r || 0) - o.yaw;
       d = Math.atan2(Math.sin(d), Math.cos(d));
       o.yaw += d * k;
       o.group.rotation.y = o.yaw;
-      o.head.rotation.x = (t.p || 0) * 0.6;
-      if (o.flash > 0) {
-        o.flash -= dt;
-        const red = o.flash > 0;
-        o.bodyMats.forEach((m, i) => m.color.set(red ? "#ff4d4d" : o.color).multiplyScalar(SHADE[i]));
-      }
+      animateAvatar(o, dt, speed, t.p || 0);
     }
   }
 };
@@ -3024,6 +3459,71 @@ var highlight = new THREE4.LineSegments(
 );
 highlight.visible = false;
 scene.add(highlight);
+scene.add(camera);
+var eye = new THREE4.Vector3();
+var view = 0;
+var selfAv = null;
+var selfKey = "";
+var myAct = 0;
+var myHurt = 0;
+var handSwing = 0;
+var handBob = 0;
+var hand = new THREE4.Group();
+camera.add(hand);
+var heldId = null;
+var heldMesh = null;
+var vmMat = (c) => new THREE4.MeshBasicMaterial({ color: c, depthTest: false, depthWrite: false });
+function buildHand() {
+  hand.clear();
+  heldId = null;
+  heldMesh = null;
+  const sk = mySkin();
+  const sleeve = new THREE4.Mesh(new THREE4.BoxGeometry(0.16, 0.16, 0.44), vmMat(sk.shirt));
+  sleeve.position.z = 0.14;
+  const fist = new THREE4.Mesh(new THREE4.BoxGeometry(0.15, 0.15, 0.2), vmMat(sk.face));
+  fist.position.z = -0.18;
+  sleeve.renderOrder = fist.renderOrder = 998;
+  hand.add(sleeve, fist);
+  updateHeld();
+}
+function updateHeld() {
+  const id = HOTBAR[slot] ?? null;
+  if (id === heldId) return;
+  heldId = id;
+  if (heldMesh) {
+    hand.remove(heldMesh);
+    heldMesh.material.map?.dispose();
+    heldMesh.material.dispose();
+    heldMesh.geometry.dispose();
+    heldMesh = null;
+  }
+  if (!id) return;
+  const tex = new THREE4.TextureLoader().load(itemIcon(id));
+  tex.colorSpace = THREE4.SRGBColorSpace;
+  heldMesh = new THREE4.Mesh(new THREE4.PlaneGeometry(0.32, 0.32), new THREE4.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.1, depthTest: false, depthWrite: false, side: THREE4.DoubleSide }));
+  heldMesh.position.set(-0.04, 0.15, -0.3);
+  heldMesh.rotation.set(-0.35, 0.55, 0);
+  heldMesh.renderOrder = 999;
+  hand.add(heldMesh);
+}
+function refreshSelf() {
+  const key = JSON.stringify(mySkin()) + "|" + myName();
+  if (selfAv && key === selfKey) return;
+  if (selfAv) {
+    scene.remove(selfAv.group);
+    disposeAvatar(selfAv);
+  }
+  selfAv = createAvatar(myName(), mySkin());
+  selfKey = key;
+  selfAv.group.visible = false;
+  scene.add(selfAv.group);
+  buildHand();
+}
+function act() {
+  handSwing = 0.25;
+  myAct++;
+  if (selfAv) selfAv.swing = 0.3;
+}
 var world = null;
 var meta = null;
 var chunkMeshes = /* @__PURE__ */ new Map();
@@ -3229,6 +3729,8 @@ function hurt(dmg, fx, fz) {
   SV.hp = Math.max(0, SV.hp - dmg);
   SV.hurtAt = performance.now();
   renderHearts();
+  myHurt++;
+  if (selfAv) selfAv.flash = 0.35;
   const fxEl = $("hurtFx");
   fxEl.classList.remove("on");
   void fxEl.offsetWidth;
@@ -3291,14 +3793,15 @@ function updateSurvival(dt, now) {
 }
 function attack() {
   const dir = new THREE4.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-  const m = mobs.count ? mobs.hit(camera.position, dir, 3.5) : null;
-  const pl = room2 && room2.pvp ? others.hit(camera.position, dir, 3.5) : null;
+  const m = mobs.count ? mobs.hit(eye, dir, 3.5) : null;
+  const pl = room2 && room2.pvp ? others.hit(eye, dir, 3.5) : null;
   const hit = m && (!pl || m.t <= pl.t) ? m : pl;
   if (!hit) return false;
-  if (target && camera.position.distanceTo(new THREE4.Vector3(target.x + 0.5, target.y + 0.5, target.z + 0.5)) < hit.t - 0.4) return false;
+  if (target && eye.distanceTo(new THREE4.Vector3(target.x + 0.5, target.y + 0.5, target.z + 0.5)) < hit.t - 0.4) return false;
   const now = performance.now();
   if (now - SV.attackAt < 380) return true;
   SV.attackAt = now;
+  act();
   const dmg = attackDamage(held());
   if (hit.mob) {
     if (mobs.damage(hit.mob, dir.x, dir.z, dmg)) {
@@ -3313,7 +3816,7 @@ function attack() {
   return true;
 }
 function raycast(maxD = 6) {
-  const o = camera.position, d = new THREE4.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+  const o = eye, d = new THREE4.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
   let x = Math.floor(o.x), y = Math.floor(o.y), z = Math.floor(o.z);
   const step = [Math.sign(d.x), Math.sign(d.y), Math.sign(d.z)];
   const tDelta = [Math.abs(1 / d.x), Math.abs(1 / d.y), Math.abs(1 / d.z)];
@@ -3337,6 +3840,7 @@ var target = null;
 function breakBlock() {
   if (SV.on && attack()) return;
   if (!target || target.y === 0) return;
+  act();
   if (!SV.on) {
     setBlock(target.x, target.y, target.z, 0);
     return;
@@ -3396,6 +3900,7 @@ function placeBlock() {
   if (hit) return;
   if (SV.on && invGet(id) <= 0) return;
   setBlock(x, y, z, id);
+  act();
   if (SV.on) invAdd(id, -1);
 }
 var ALL_BLOCKS = BLOCKS.map((b, i) => i).filter((i) => i > 0);
@@ -3421,6 +3926,7 @@ function buildHotbar() {
   slot = k >= 0 ? k : Math.max(0, Math.min(slot, HOTBAR.length - 1));
   renderCounts();
   markSlot();
+  updateHeld();
 }
 function markSlot() {
   const els = hotbarEl.querySelectorAll(".slot");
@@ -3431,6 +3937,7 @@ function selectSlot(i) {
   if (!HOTBAR.length) return;
   slot = (i + HOTBAR.length) % HOTBAR.length;
   markSlot();
+  updateHeld();
   const id = HOTBAR[slot], t = toolOf(id);
   showName(itemName(id) + (SV.on ? t ? ` · 내구도 ${SV.dur["t" + id] ?? t.dur}/${t.dur}` : ` · ${invGet(id)}개` : ""));
 }
@@ -3541,7 +4048,7 @@ var input = createInput(canvas, {
 });
 function show(id) {
   for (const el of document.querySelectorAll(".overlay")) el.hidden = el.id !== id;
-  $("hud").hidden = !(mode === "play" || mode === "pause" || mode === "dead" || mode === "craft");
+  $("hud").hidden = !(mode === "play" || mode === "pause" || mode === "dead" || mode === "craft" || mode === "inv");
 }
 function play() {
   mode = "play";
@@ -3657,6 +4164,8 @@ function startWorld(m, saved, { fresh = !saved } = {}) {
   changed = false;
   lastSave = performance.now();
   if (fresh) doSave(false);
+  view = 0;
+  refreshSelf();
   play();
 }
 function joinNet(code, host, name, pvp = false) {
@@ -3668,6 +4177,7 @@ function joinNet(code, host, name, pvp = false) {
       renderRoomBox();
       if (SV.on) toast(on ? "⚔ 서로 때리기가 켜졌어요!" : "🕊 서로 때리기가 꺼졌어요");
     },
+    onMsg: (v) => onTradeMsg(v),
     onHit: (v) => {
       if (!room2?.pvp || !SV.on || Date.now() - (v.t || 0) > 1e4) return;
       hurt(v.d, v.x, v.z);
@@ -3687,8 +4197,10 @@ function joinNet(code, host, name, pvp = false) {
   lastPose = 0;
   lastSent = "";
   renderRoomChip();
+  sendSkin(mySkin());
 }
 function leaveNet() {
+  if (room2) closeTrades();
   leaveRoom();
   others.clear();
   room2 = null;
@@ -3702,6 +4214,7 @@ function renderRoomChip() {
 var roomLink = (code) => `${location.origin}${location.pathname}?room=${code}`;
 function renderRoomBox() {
   $("roomBox").hidden = !enabled();
+  if (document.activeElement !== $("roomNick")) $("roomNick").value = nickname();
   $("roomOpen").hidden = !!room2;
   $("roomInfo").hidden = !room2;
   if (room2) {
@@ -3719,6 +4232,14 @@ async function ensureUser() {
   if (!currentUser()) await loginGuest();
 }
 $("btnOpenRoom").onclick = () => busy(async () => {
+  const nk = $("roomNick").value.trim();
+  if (!nk) {
+    toast("친구에게 보일 이름표를 먼저 적어 주세요");
+    $("roomNick").focus();
+    return;
+  }
+  setNick(nk);
+  refreshSelf();
   $("btnOpenRoom").disabled = true;
   try {
     await ensureUser();
@@ -3775,7 +4296,7 @@ function sendPose2(now) {
   if (!room2 || now - lastPose < 100) return;
   lastPose = now;
   const f = (v) => Math.round(v * 100) / 100;
-  const p = { n: nickname(), c: skin.shirt || colorFor(myId()), k: skin.face || SKINS[0], x: f(P.pos.x), y: f(P.pos.y), z: f(P.pos.z), r: f(P.yaw), p: f(P.pitch) };
+  const p = { n: myName(), x: f(P.pos.x), y: f(P.pos.y), z: f(P.pos.z), r: f(P.yaw), p: f(P.pitch), h: myAct, u: myHurt };
   const key = JSON.stringify(p);
   if (key === lastSent && now - lastSentAt < 3e3) return;
   lastSent = key;
@@ -3787,8 +4308,8 @@ async function renderSaves() {
   let cloud = [];
   if (currentUser()) cloud = await busy(listCloud) || [];
   const list = [...cloud, ...local].sort((a, b) => b.updated - a.updated);
-  const box2 = $("saves");
-  box2.innerHTML = "";
+  const box3 = $("saves");
+  box3.innerHTML = "";
   $("savesWrap").hidden = !list.length;
   for (const w of list) {
     const card = document.createElement("div");
@@ -3809,7 +4330,7 @@ async function renderSaves() {
       else deleteWorld(w.id);
       renderSaves();
     });
-    box2.appendChild(card);
+    box3.appendChild(card);
   }
 }
 function renderAccount() {
@@ -3820,6 +4341,7 @@ function renderAccount() {
   $("accountText").textContent = u ? `👤 ${nickname()}${u.isAnonymous ? " (게스트)" : ""} · 월드가 클라우드에 저장돼요` : "로그인하면 어느 기기에서든 내 월드를 이어서 할 수 있어요";
   $("btnLogin").hidden = !!u;
   $("btnLogout").hidden = !u;
+  $("btnRename").hidden = !u;
   $("saveFoot").textContent = u ? "새 월드는 클라우드(내 계정)에 저장돼요" : "작업한 월드는 이 브라우저에 자동 저장돼요";
 }
 function toTitle() {
@@ -3889,7 +4411,14 @@ $("loginForm").onsubmit = (e) => {
   authDo(() => loginEmail(email(), pw()));
 };
 $("btnSignup").onclick = () => authDo(() => signupEmail(email(), pw(), $("nickInput").value.trim()));
-$("btnGuest").onclick = () => authDo(loginGuest);
+$("btnGuest").onclick = () => {
+  if (!$("nickInput").value.trim()) {
+    $("loginErr").textContent = "게스트도 닉네임을 정해 주세요. 친구에게 보이는 이름이에요.";
+    $("nickInput").focus();
+    return;
+  }
+  authDo(loginGuest);
+};
 var UA = navigator.userAgent;
 var inApp = /KAKAOTALK|Instagram|FBAN|FBAV|Line\/|NAVER\(inapp|DaumApps|everytimeApp|; wv\)/i.test(UA);
 $("inappNote").hidden = !inApp;
@@ -3942,40 +4471,359 @@ $("pvpToggle").onchange = (e) => busy(async () => {
 });
 $("btnCraft").onclick = () => openCraft();
 $("btnCraftClose").onclick = () => play();
+function toggleView() {
+  view = 1 - view;
+  toast(view ? "👁 3인칭: 내 캐릭터가 보여요" : "👁 1인칭으로 돌아왔어요");
+}
+$("btnView").onclick = toggleView;
 addEventListener("keydown", (e) => {
-  if (e.target.tagName === "INPUT" || !(e.code === "KeyE" || e.code === "KeyC")) return;
+  if (e.target.tagName === "INPUT") return;
+  if (e.code === "KeyV" && (mode === "play" || mode === "pause")) {
+    toggleView();
+    return;
+  }
+  if (!(e.code === "KeyE" || e.code === "KeyC")) return;
   if (mode === "play") openCraft();
   else if (mode === "craft") play();
 });
-var SKINS = ["#fbe3c8", "#f1c27d", "#c68642", "#8d5524"];
-var SHIRTS = [...COLORS, "#ece8e0", "#3a3a46"];
-var skin = {};
+var skin = normSkin();
 try {
-  skin = JSON.parse(safeGet("nemo:skin")) || {};
+  const old = JSON.parse(safeGet("nemo:skin"));
+  if (old) skin = normSkin(old);
 } catch {
 }
+function mySkin() {
+  return skin;
+}
+function myName() {
+  return nickname() || "나";
+}
+var PARTS = { shirt: "옷", hair: "머리카락", face: "피부", pants: "바지", shoes: "신발", hatColor: "모자" };
+var part = "shirt";
+var brush = "2";
+var skinBack = "title";
+function saveSkin() {
+  skin = normSkin(skin);
+  safeSet("nemo:skin", JSON.stringify(skin));
+  if (room2) sendSkin(skin);
+  if (mode !== "title") refreshSelf();
+}
+var faceIcon = (over) => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 32;
+  drawFace(c.getContext("2d"), { ...skin, ...over });
+  return c.toDataURL();
+};
+function renderArt() {
+  const art = (skin.art || "").padEnd(64, ".");
+  $("artGrid").style.setProperty("--shirt", skin.shirt);
+  $("artGrid").querySelectorAll("i").forEach((el, i) => {
+    el.style.background = art[i] === "." ? "" : PALETTE[parseInt(art[i], 16)];
+  });
+  drawAvatarFront($("skinCanvas"), skin);
+}
 function renderSkin() {
-  const sw = (list, key, cur) => list.map((c) => `<button type="button" class="sw${c === cur ? " on" : ""}" style="background:${c}" data-k="${key}" data-c="${c}" aria-label="${c}"></button>`).join("");
-  $("shirtSw").innerHTML = sw(SHIRTS, "shirt", skin.shirt || SHIRTS[0]);
-  $("faceSw").innerHTML = sw(SKINS, "face", skin.face || SKINS[0]);
-  $("pvShirt").style.background = skin.shirt || SHIRTS[0];
-  $("pvHead").style.background = skin.face || SKINS[0];
-  document.querySelectorAll("#skin .sw").forEach((b) => {
+  drawAvatarFront($("skinCanvas"), skin);
+  $("partTabs").innerHTML = Object.entries(PARTS).map(([k, n]) => `<button type="button" class="tab${k === part ? " on" : ""}" data-part="${k}"><i class="dotc" style="background:${skin[k]}"></i>${n}</button>`).join("");
+  $("partTabs").querySelectorAll("[data-part]").forEach((b) => {
     b.onclick = () => {
-      skin[b.dataset.k] = b.dataset.c;
-      safeSet("nemo:skin", JSON.stringify(skin));
+      part = b.dataset.part;
       renderSkin();
     };
   });
+  $("colorSw").innerHTML = PALETTE.map((c) => `<button type="button" class="sw${skin[part] === c ? " on" : ""}" style="background:${c}" data-c="${c}" aria-label="색 ${c}"></button>`).join("") + `<label class="sw custom${PALETTE.includes(skin[part]) ? "" : " on"}" title="원하는 색 고르기" style="background:${skin[part]}"><input type="color" id="customColor" value="${skin[part]}" aria-label="원하는 색 고르기"></label>`;
+  $("colorSw").querySelectorAll("[data-c]").forEach((b) => {
+    b.onclick = () => {
+      skin[part] = b.dataset.c;
+      saveSkin();
+      renderSkin();
+    };
+  });
+  $("customColor").oninput = (e) => {
+    skin[part] = e.target.value;
+    e.target.parentElement.style.background = e.target.value;
+    drawAvatarFront($("skinCanvas"), skin);
+  };
+  $("customColor").onchange = () => {
+    saveSkin();
+    renderSkin();
+  };
+  const opts = (id, key, items) => {
+    $(id).innerHTML = items.map((html, i) => `<button type="button" class="opt${skin[key] === i ? " on" : ""}" data-v="${i}">${html}</button>`).join("");
+    $(id).querySelectorAll("[data-v]").forEach((b) => {
+      b.onclick = () => {
+        skin[key] = +b.dataset.v;
+        saveSkin();
+        renderSkin();
+      };
+    });
+  };
+  opts("eyesOpt", "eyes", [0, 1, 2, 3].map((i) => `<img alt="눈 ${i + 1}" src="${faceIcon({ eyes: i })}">`));
+  opts("mouthOpt", "mouth", [0, 1, 2, 3].map((i) => `<img alt="입 ${i + 1}" src="${faceIcon({ mouth: i })}">`));
+  opts("hatOpt", "hat", ["없음", "캡모자", "왕관", "리본"]);
+  $("brushSw").innerHTML = PALETTE.map((c, i) => `<button type="button" class="sw small${brush === i.toString(16) ? " on" : ""}" style="background:${c}" data-b="${i.toString(16)}" aria-label="붓 색 ${c}"></button>`).join("") + `<button type="button" class="sw small eraser${brush === "." ? " on" : ""}" data-b="." aria-label="지우개" title="지우개">⌫</button>`;
+  $("brushSw").querySelectorAll("[data-b]").forEach((b) => {
+    b.onclick = () => {
+      brush = b.dataset.b;
+      renderSkin();
+    };
+  });
+  if (document.activeElement !== $("skinNick")) $("skinNick").value = nickname();
+  renderArt();
 }
-$("btnSkin").onclick = () => {
+$("artGrid").innerHTML = "<i></i>".repeat(64);
+{
+  let painting = false;
+  const paintAt = (e) => {
+    const r2 = $("artGrid").getBoundingClientRect();
+    const cx = Math.floor((e.clientX - r2.left) / r2.width * 8), cy = Math.floor((e.clientY - r2.top) / r2.height * 8);
+    if (cx < 0 || cy < 0 || cx > 7 || cy > 7) return;
+    const art = (skin.art || "").padEnd(64, ".").split(""), i = cy * 8 + cx;
+    if (art[i] === brush) return;
+    art[i] = brush;
+    skin.art = art.join("");
+    renderArt();
+  };
+  $("artGrid").addEventListener("pointerdown", (e) => {
+    painting = true;
+    $("artGrid").setPointerCapture(e.pointerId);
+    paintAt(e);
+    e.preventDefault();
+  });
+  $("artGrid").addEventListener("pointermove", (e) => {
+    if (painting) paintAt(e);
+  });
+  const stop = () => {
+    if (painting) {
+      painting = false;
+      saveSkin();
+    }
+  };
+  $("artGrid").addEventListener("pointerup", stop);
+  $("artGrid").addEventListener("pointercancel", stop);
+}
+$("artClear").onclick = () => {
+  skin.art = "";
+  saveSkin();
+  renderSkin();
+};
+$("skinRandom").onclick = () => {
+  const pick2 = (a) => a[Math.floor(Math.random() * a.length)];
+  for (const k of Object.keys(PARTS)) skin[k] = pick2(PALETTE);
+  skin.face = pick2(["#fbe3c8", "#f1c27d", "#c68642", "#8d5524"]);
+  skin.eyes = Math.floor(Math.random() * 4);
+  skin.mouth = Math.floor(Math.random() * 4);
+  skin.hat = Math.floor(Math.random() * 4);
+  saveSkin();
+  renderSkin();
+};
+$("skinReset").onclick = () => {
+  skin = normSkin();
+  saveSkin();
+  renderSkin();
+};
+$("skinNick").onchange = (e) => {
+  setNick(e.target.value.trim());
+  if (mode !== "title") refreshSelf();
+  renderAccount();
+};
+function openSkin(from) {
+  skinBack = from;
   renderSkin();
   show("skin");
-};
+}
+$("btnSkin").onclick = () => openSkin("title");
+$("btnSkinPause").onclick = () => openSkin("pause");
 $("btnSkinDone").onclick = () => {
-  show("title");
-  toast("캐릭터를 꾸몄어요! 같이 짓기에서 친구에게 이 모습으로 보여요");
+  setNick($("skinNick").value.trim());
+  saveSkin();
+  if (skinBack === "pause") {
+    refreshSelf();
+    show("pause");
+  } else {
+    show("title");
+    renderAccount();
+  }
+  toast("캐릭터를 꾸몄어요! 👁 시점 바꾸기(V)로 내 모습을 볼 수 있어요");
 };
+$("roomNick").onchange = (e) => {
+  const v = e.target.value.trim();
+  if (!v) return;
+  setNick(v);
+  refreshSelf();
+  toast(`이름표를 '${v}'(으)로 바꿨어요`);
+};
+$("btnRename").onclick = () => {
+  $("nickDlgInput").value = nickname();
+  $("nickDlgErr").textContent = "";
+  show("nickDlg");
+  $("nickDlgInput").focus();
+};
+$("nickDlgCancel").onclick = () => show("title");
+$("nickDlgForm").onsubmit = (e) => {
+  e.preventDefault();
+  const v = $("nickDlgInput").value.trim();
+  if (!v) {
+    $("nickDlgErr").textContent = "닉네임을 적어 주세요.";
+    return;
+  }
+  setNick(v);
+  show("title");
+  renderAccount();
+  toast(`이제 '${v}'(으)로 보여요`);
+};
+var pendingOut = /* @__PURE__ */ new Map();
+var incoming = [];
+var ALL_ITEMS = [...BLOCKS.map((b, i) => i).filter((i) => i > 0), ...Object.keys(ITEMS).map(Number)];
+var TRADE_WAIT = 3e4;
+var itemsText = (id, n) => `${itemName(id)} ${n}개`;
+function openInv() {
+  if (!SV.on || mode !== "play") return;
+  mode = "inv";
+  if (document.pointerLockElement) document.exitPointerLock();
+  renderInv();
+  show("inv");
+}
+function renderInv() {
+  const owned = Object.keys(SV.inv).map((k) => +k.slice(1)).filter((id) => invGet(id) > 0).sort((a, b) => a - b);
+  $("invGrid").innerHTML = owned.length ? "" : '<p class="empty-inv">가방이 비었어요 · 블록을 꾹 눌러 캐 보세요</p>';
+  for (const id of owned) {
+    const t = toolOf(id), el = document.createElement("button");
+    el.type = "button";
+    el.className = "inv-item" + (HOTBAR[slot] === id ? " on" : "");
+    el.title = `${itemName(id)} 손에 들기`;
+    el.innerHTML = `<img alt="" src="${itemIcon(id)}"><b></b><small>${t ? `내구도 ${SV.dur["t" + id] ?? t.dur}/${t.dur}` : `${invGet(id)}개`}</small>`;
+    el.querySelector("b").textContent = itemName(id);
+    el.onclick = () => {
+      selectSlot(HOTBAR.indexOf(id));
+      renderInv();
+    };
+    $("invGrid").appendChild(el);
+  }
+  const friends = [...others.map.entries()];
+  $("tradeBox").hidden = !room2;
+  $("tradeNoRoom").hidden = !!room2;
+  if (!room2) return;
+  $("tradeNone").hidden = friends.length > 0;
+  $("tradeForm").hidden = !friends.length;
+  const opt = (v, label2, sel) => `<option value="${v}"${sel ? " selected" : ""}>${label2}</option>`;
+  const keep = (id) => $(id).value;
+  const to = keep("tradeTo"), give = keep("tradeGive"), want = keep("tradeWant");
+  $("tradeTo").innerHTML = friends.map(([id, o]) => opt(id, o.name, id === to)).join("");
+  $("tradeGive").innerHTML = owned.map((id) => opt(id, `${itemName(id)} (${invGet(id)}개)`, String(id) === give)).join("");
+  $("tradeWant").innerHTML = opt(0, "🎁 없음 (그냥 선물)", want === "0" || !want) + ALL_ITEMS.map((id) => opt(id, itemName(id), String(id) === want)).join("");
+  $("tradeWantN").disabled = $("tradeWant").value === "0";
+  $("tradeGiveN").max = invGet(+$("tradeGive").value) || 1;
+  $("tradePending").innerHTML = [...pendingOut.values()].map((p) => `<li>⏳ ${p.toName}에게 ${itemsText(...p.give)}${p.want ? ` ↔ ${itemsText(...p.want)}` : " 선물"} · 답을 기다려요</li>`).join("");
+}
+$("tradeWant").onchange = () => {
+  $("tradeWantN").disabled = $("tradeWant").value === "0";
+};
+$("tradeGive").onchange = () => {
+  $("tradeGiveN").max = invGet(+$("tradeGive").value) || 1;
+};
+$("tradeForm").onsubmit = (e) => {
+  e.preventDefault();
+  const to = $("tradeTo").value, g = +$("tradeGive").value, gn = Math.floor(+$("tradeGiveN").value);
+  const w = +$("tradeWant").value, wn = Math.floor(+$("tradeWantN").value);
+  const friend = others.map.get(to);
+  if (!friend) {
+    toast("친구가 방에 없어요");
+    return;
+  }
+  if (!g || gn < 1 || invGet(g) < gn) {
+    toast("줄 물건 개수를 확인해 주세요");
+    return;
+  }
+  if (w && wn < 1) {
+    toast("받을 개수를 확인해 주세요");
+    return;
+  }
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  invAdd(g, -gn);
+  pendingOut.set(id, { to, toName: friend.name, give: [g, gn], want: w ? [w, wn] : null, until: Date.now() + TRADE_WAIT + 5e3 });
+  sendMsg(to, { k: "offer", id, fn: myName(), g, gn, w, wn: w ? wn : 0 });
+  toast(`${friend.name}에게 제안을 보냈어요 📨`);
+  renderInv();
+};
+function settleOut(id, ok, why) {
+  const p = pendingOut.get(id);
+  if (!p) return;
+  pendingOut.delete(id);
+  if (ok) {
+    if (p.want) invAdd(...p.want);
+    toast(p.want ? `🤝 교환 완료! ${itemsText(...p.want)}를 받았어요` : `🎁 ${p.toName}에게 선물했어요`);
+  } else {
+    invAdd(...p.give);
+    toast(`${p.toName}: ${why || "거절했어요"} · ${itemsText(...p.give)}를 돌려받았어요`);
+  }
+  if (mode === "inv") renderInv();
+}
+function onTradeMsg(v) {
+  if (Date.now() - (v.t || 0) > 6e4) return;
+  if (v.k === "ack") {
+    settleOut(v.id, !!v.ok, v.why);
+    return;
+  }
+  if (v.k !== "offer") return;
+  if (!SV.on || !ITEMS[v.g] && !BLOCKS[v.g] || !(v.gn > 0)) {
+    sendMsg(v.f, { k: "ack", id: v.id, ok: false, why: "서바이벌에서만 교환할 수 있어요" });
+    return;
+  }
+  incoming.push({ ...v, until: Date.now() + TRADE_WAIT });
+  showOffer();
+}
+function showOffer() {
+  const o = incoming[0], box3 = $("offer");
+  box3.hidden = !o;
+  if (!o) return;
+  $("offerText").textContent = o.w ? `${o.fn}님이 ${itemsText(o.g, o.gn)}를 줄 테니 ${itemsText(o.w, o.wn)}를 달래요` : `${o.fn}님이 ${itemsText(o.g, o.gn)}를 선물했어요`;
+  $("offerGive").src = itemIcon(o.g);
+  $("offerWant").src = o.w ? itemIcon(o.w) : "";
+  $("offerWant").hidden = !o.w;
+  $("offerArrow").hidden = !o.w;
+  const can = !o.w || invGet(o.w) >= o.wn;
+  $("offerYes").disabled = !can;
+  $("offerNote").textContent = can ? "" : `${josa(itemName(o.w), "이/가")} ${o.wn}개 없어서 받을 수 없어요`;
+}
+function answerOffer(ok) {
+  const o = incoming.shift();
+  if (!o) return;
+  if (ok && o.w && invGet(o.w) < o.wn) ok = false;
+  if (ok) {
+    if (o.w) invAdd(o.w, -o.wn);
+    invAdd(o.g, o.gn);
+    toast(o.w ? `🤝 교환 완료! ${itemsText(o.g, o.gn)}를 받았어요` : `🎁 ${itemsText(o.g, o.gn)}를 받았어요`);
+  }
+  sendMsg(o.f, { k: "ack", id: o.id, ok, why: ok ? "" : "거절했어요" });
+  showOffer();
+  if (mode === "inv") renderInv();
+}
+function closeTrades() {
+  while (incoming.length) answerOffer(false);
+  for (const id of [...pendingOut.keys()]) settleOut(id, false, "방을 나와서 취소됐어요");
+}
+setInterval(() => {
+  const now = Date.now();
+  while (incoming.length && incoming[0].until < now) answerOffer(false);
+  if (incoming.length) $("offerTimer").textContent = `${Math.ceil((incoming[0].until - now) / 1e3)}초`;
+  for (const [id, p] of pendingOut) if (p.until < now) settleOut(id, false, "답이 없어서 취소됐어요");
+}, 1e3);
+$("offerYes").onclick = () => answerOffer(true);
+$("offerNo").onclick = () => answerOffer(false);
+$("btnInv").onclick = () => openInv();
+$("btnInvClose").onclick = () => play();
+addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  if (incoming.length && (e.code === "KeyY" || e.code === "KeyN")) {
+    answerOffer(e.code === "KeyY");
+    return;
+  }
+  if (e.code === "KeyI" || e.code === "Escape" && mode === "inv") {
+    if (mode === "play") openInv();
+    else if (mode === "inv") play();
+  }
+});
 $("btnResume").onclick = play;
 $("btnSave").onclick = () => doSave(true);
 $("btnSavePause").onclick = () => doSave(true);
@@ -4013,6 +4861,8 @@ function frame(now) {
     const a = now / 9e3, cx = world.sx / 2, cz = world.sz / 2;
     camera.position.set(cx + Math.cos(a) * 62, 42, cz + Math.sin(a) * 62);
     camera.lookAt(cx, 6, cz);
+    hand.visible = false;
+    if (selfAv) selfAv.group.visible = false;
   } else {
     if (mode === "play") {
       updatePlayer(dt);
@@ -4021,8 +4871,33 @@ function frame(now) {
     }
     sendPose2(now);
     others.update(dt);
-    camera.position.set(P.pos.x, P.pos.y + EYE, P.pos.z);
+    eye.set(P.pos.x, P.pos.y + EYE, P.pos.z);
     camera.rotation.set(P.pitch, P.yaw, 0);
+    if (view === 1) {
+      const back = new THREE4.Vector3(0, 0, 1).applyQuaternion(camera.quaternion);
+      let d = 4;
+      for (let t = 0.4; t <= 4; t += 0.2) {
+        const q = eye.clone().addScaledVector(back, t);
+        if (world.isSolid(Math.floor(q.x), Math.floor(q.y), Math.floor(q.z))) {
+          d = t - 0.35;
+          break;
+        }
+      }
+      camera.position.copy(eye).addScaledVector(back, Math.max(0.2, d));
+    } else camera.position.copy(eye);
+    if (selfAv) {
+      const g = selfAv.group, sp = Math.hypot(P.pos.x - g.position.x, P.pos.z - g.position.z) / Math.max(dt, 1e-3);
+      g.visible = view === 1;
+      g.position.copy(P.pos);
+      g.rotation.y = P.yaw;
+      animateAvatar(selfAv, dt, mode === "play" ? sp : 0, P.pitch);
+      handBob += dt * Math.min(sp, 6) * 2;
+    }
+    hand.visible = view === 0 && (mode === "play" || mode === "pause");
+    handSwing = Math.max(0, handSwing - dt);
+    const hs = handSwing > 0 ? Math.sin((1 - handSwing / 0.25) * Math.PI) : 0;
+    hand.position.set(0.46, -0.42 + Math.sin(handBob) * 0.015, -0.68 + hs * 0.08);
+    hand.rotation.set(0.15 - hs * 0.9, -0.35 + hs * 0.25, 0.1);
     target = mode === "play" ? raycast() : null;
     highlight.visible = !!target;
     if (target) highlight.position.set(target.x + 0.5, target.y + 0.5, target.z + 0.5);
@@ -4049,7 +4924,17 @@ init().then((ok) => {
 });
 window.nemo = { get world() {
   return world;
-}, P, SV, mobs, hurt, invAdd, openCraft, setTime, get hotbar() {
+}, openInv, get incoming() {
+  return incoming;
+}, get pendingOut() {
+  return pendingOut;
+}, answerOffer, P, SV, get view() {
+  return view;
+}, toggleView, get selfAv() {
+  return selfAv;
+}, get skin() {
+  return skin;
+}, mobs, hurt, invAdd, openCraft, setTime, get hotbar() {
   return HOTBAR;
 }, selectSlot, breakBlock, placeBlock, get target() {
   return target;
