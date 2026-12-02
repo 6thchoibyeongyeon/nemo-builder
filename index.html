@@ -516,6 +516,26 @@ body.touch .offer kbd { display: none; }
 .paint-btns { display: flex; flex-wrap: wrap; gap: 6px; }
 .paint-btns .btn { margin-top: 10px; }
 @media (max-width: 640px) { .pv-hint { grid-column: 1; } }
+.inv-group { grid-column: 1 / -1; margin: 6px 0 0; color: var(--muted); font-size: .85rem; }
+.time-note { display: block; color: var(--muted); font-size: .8rem; margin: -2px 0 6px; text-align: center; }
+.inv-grid.tall { max-height: min(60dvh, 540px); }
+/* 조작 안내 · 가방 말풍선 */
+body.surv .pc-hint { display: block; }
+body.touch .pc-hint { display: none; }
+.pc-hint b { font-weight: 400; color: #fff7c2; }
+body.surv .creative-only { display: none; }
+.pc-only { display: inline; }
+body.touch .pc-only { display: none; }
+.howto .key { display: inline-grid; place-items: center; min-width: 1.6em; padding: 0 .3em; border-radius: 6px; background: #fff; box-shadow: 0 2px 0 var(--line-d); font-weight: 400; font-size: .85em; }
+.bag-tip { position: absolute; transform: translateX(-50%); z-index: 7; pointer-events: none; white-space: nowrap;
+  background: var(--yellow); color: var(--ink); padding: 8px 14px; border-radius: 14px; font-size: .95rem; box-shadow: 0 8px 20px rgba(0,0,0,.2);
+  animation: tipbob 1s ease-in-out infinite alternate; }
+.bag-tip::before { content: ''; position: absolute; left: 50%; top: -8px; transform: translateX(-50%); border: 8px solid transparent; border-top: 0; border-bottom-color: var(--yellow); }
+.bag-tip small { opacity: .75; margin-left: 4px; }
+@keyframes tipbob { to { margin-top: 5px; } }
+/* 폰: 가방 버튼은 글자도 보이게 */
+@media (max-width: 480px) { .topbar #btnInv .lbl { display: inline; } }
+body.surv .pc-hint .surv-only, .pc-hint .creative-only { display: inline; } body.surv .pc-hint .creative-only { display: none; }
 </style>
 <script>
 // ▼ Firebase 설정 (로그인 · 클라우드 저장 · 같이 짓기). 비워 두면 혼자 하기 + 이 기기 저장만 됩니다.
@@ -552,14 +572,15 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
     <span id="roomChip" class="chip room" hidden></span>
     <span id="clock" class="chip clock" hidden>☀ 낮</span>
     <button id="btnView" class="btn small" aria-label="시점 바꾸기" title="시점 바꾸기 (V)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl">시점</span></button>
-    <button id="btnInv" class="btn small surv-only" title="가방 (I)">🎒<span class="lbl"> 가방</span></button>
+    <button id="btnInv" class="btn small" title="가방 (I)">🎒<span class="lbl"> 가방</span></button>
     <button id="btnCraft" class="btn small surv-only">🛠<span class="lbl"> 만들기</span></button>
     <button id="btnSave" class="btn small">💾<span class="lbl"> 저장</span></button>
     <button id="btnMenu" class="btn small" aria-label="메뉴">☰</button>
   </div>
   <div id="blockName"></div>
   <div id="hotbar"></div>
-  <p class="pc-hint">WASD 이동 · Space 점프 · F 비행 · 좌클릭 부수기 · 우클릭 놓기 · 휠/숫자 블록 선택 · Esc 메뉴</p>
+  <p class="pc-hint">WASD 이동 · Space 점프 · 좌클릭 부수기 · 우클릭 놓기 · 휠/숫자 블록 선택 · <b>I 가방</b> · <span class="surv-only">E 만들기 · </span>V 시점 · <span class="creative-only">F 비행 · </span>Esc 메뉴</p>
+  <div id="bagTip" class="bag-tip" hidden>🎒 가방은 여기! <small class="pc-only">PC는 I키</small></div>
   <div id="touchUI">
     <div id="joy"><div id="joyKnob"></div></div>
     <div class="tbtns">
@@ -606,8 +627,8 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
     <details class="howto">
       <summary>조작 방법</summary>
       <div class="cols">
-        <div><b>💻 PC</b><br>WASD 이동, 마우스로 둘러보기<br>좌클릭 부수기 · 우클릭 놓기<br>Space 점프 · F 비행 · Shift 내려가기<br>휠·숫자키로 블록 고르기</div>
-        <div><b>📱 폰</b><br>왼쪽 조이스틱으로 이동<br>화면을 끌어서 둘러보기<br>⛏ 부수기 · 🧱 놓기 (꾹 누르면 연속)<br>⬆ 점프 · ✈ 비행</div>
+        <div><b>💻 PC</b><br>WASD 이동, 마우스로 둘러보기<br>좌클릭 부수기 · 우클릭 놓기<br>Space 점프 · F 비행 · Shift 내려가기<br>휠·숫자키로 블록 고르기<br><b class="key">I</b> 🎒 가방 · <b class="key">E</b> 🛠 만들기<br><b class="key">V</b> 👁 시점 바꾸기 · <b class="key">Esc</b> 메뉴</div>
+        <div><b>📱 폰</b><br>왼쪽 조이스틱으로 이동<br>화면을 끌어서 둘러보기<br>⛏ 부수기 · 🧱 놓기 (꾹 누르면 연속)<br>⬆ 점프 · ✈ 비행<br>위쪽 <b>🎒 가방</b> · <b>🛠 만들기</b> · <b>👁 시점</b> · <b>☰ 메뉴</b> 버튼</div>
       </div>
       <p class="surv-help"><b>⚔ 서바이벌</b> 블록을 꾹 눌러 캐면 가방에 모여요. <b>🛠 만들기</b>(PC는 E키)에서 통나무 → 판자 → 작업대 → 도구 순서로 만들어 보세요. 화로·용광로로 광석을 녹이고, 모루에서 철·강철·보석 도구를 만들고 고쳐요. 곡괭이는 돌과 광석, 도끼는 나무를 빨리 캐요. 음식은 놓기(🧱/우클릭)로 먹어요. 밤에는 '그림자 네모'를 조심하세요!</p>
     </details>
@@ -673,6 +694,7 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
       <button type="button" class="btn small" data-time="evening">🌇 저녁</button>
       <button type="button" class="btn small" data-time="night">🌙 밤</button>
     </div>
+    <small id="timeNote" class="time-note" hidden></small>
     <div id="roomBox" class="roombox" hidden>
       <label class="field nickrow">내 이름표 <small>(친구에게 보여요)</small><input id="roomNick" maxlength="12" placeholder="닉네임을 적어 주세요" autocomplete="nickname"></label>
       <div id="roomOpen"><button id="btnOpenRoom" class="btn wide">👥 친구와 같이 짓기 (방 열기)</button></div>
@@ -697,7 +719,7 @@ window.NEMO_FIREBASE = window.NEMO_FIREBASE || {
 <section id="inv" class="overlay" hidden>
   <div class="card wide-card">
     <div class="craft-head"><h2>🎒 가방</h2><button id="btnInvClose" type="button" class="btn small">닫기 ✕</button></div>
-    <p class="note-line">물건을 누르면 손에 들어요 · PC는 I키로 열고 닫아요</p>
+    <p id="invNote" class="note-line">물건을 누르면 손에 들어요 · PC는 I키로 열고 닫아요</p>
     <div id="invGrid" class="inv-grid"></div>
     <h2 class="sub">🤝 친구와 교환</h2>
     <p id="tradeNoRoom" class="foot">같이 짓기 방에 친구가 있으면 물건을 주고받을 수 있어요.</p>
@@ -2684,6 +2706,8 @@ __export(net_exports, {
   sendMsg: () => sendMsg,
   sendPose: () => sendPose,
   sendSkin: () => sendSkin,
+  serverNow: () => serverNow,
+  setClock: () => setClock,
   setNick: () => setNick,
   setPvp: () => setPvp,
   signupEmail: () => signupEmail
@@ -2693,6 +2717,8 @@ var fb = null;
 var auth = null;
 var db = null;
 var user = null;
+var timeOffset = 0;
+var serverNow = () => Date.now() + timeOffset;
 var userListeners = /* @__PURE__ */ new Set();
 var enabled = () => !!(window.NEMO_FIREBASE && window.NEMO_FIREBASE.apiKey);
 async function init() {
@@ -2706,6 +2732,9 @@ async function init() {
     U.connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
     D.connectDatabaseEmulator(db, "127.0.0.1", 9e3);
   }
+  D.onValue(D.ref(db, ".info/serverTimeOffset"), (sn) => {
+    timeOffset = sn.val() || 0;
+  });
   await new Promise((res) => U.onAuthStateChanged(auth, (u) => {
     user = u;
     userListeners.forEach((f) => f(u));
@@ -2803,6 +2832,7 @@ function enterRoom(code, h) {
     fb.onChildChanged(pref, (s) => s.key !== me && h.onPlayer(s.key, s.val())),
     fb.onChildRemoved(pref, (s) => h.onLeave(s.key)),
     fb.onValue(r(`rooms/${code}/pvp`), (s) => h.onPvp && h.onPvp(!!s.val())),
+    fb.onValue(r(`rooms/${code}/clock`), (s) => s.val() && h.onClock && h.onClock(s.val())),
     fb.onChildAdded(r(`roomMsgs/${code}/${me}`), (s) => {
       const v = s.val();
       fb.remove(s.ref).catch(() => {
@@ -2834,6 +2864,10 @@ function sendHit(target2, d, x, z) {
 }
 function sendMsg(target2, msg) {
   if (room) fb.push(r(`roomMsgs/${room.code}/${target2}`), { ...msg, f: user.uid, t: Date.now() }).catch(() => {
+  });
+}
+function setClock(t) {
+  if (room) fb.set(r(`rooms/${room.code}/clock`), { t, at: serverNow() }).catch(() => {
   });
 }
 function sendPose(p) {
@@ -3693,11 +3727,28 @@ function clockLabel(t) {
   return t > 0.52 ? "🌇 저녁" : "☀ 낮";
 }
 function setTime(key) {
+  if (room2 && !room2.host) {
+    toast("같이 짓기 방에서는 방장만 시간을 바꿀 수 있어요");
+    return;
+  }
   SV.time = TIMES[key][0];
   applyLight(daylight(SV.time));
+  if (room2) {
+    setClock(SV.time);
+    applyClock({ t: SV.time, at: serverNow() });
+  }
   $("clock").textContent = clockLabel(SV.time);
   changed = true;
   toast(`${TIMES[key][1]}으로 바꿨어요`);
+}
+var roomClock = null;
+var clockTime = (c) => ((c.t + (SV.on ? Math.max(0, serverNow() - (c.at || 0)) / 1e3 / DAY_LEN : 0)) % 1 + 1) % 1;
+function applyClock(c) {
+  if (!c || typeof c.t !== "number") return;
+  roomClock = c;
+  SV.time = clockTime(c);
+  applyLight(daylight(SV.time));
+  $("clock").textContent = clockLabel(SV.time);
 }
 function renderHearts() {
   let h = "";
@@ -3745,7 +3796,7 @@ function trySpawnMob() {
   }
 }
 function updateSurvival(dt, now) {
-  SV.time = (SV.time + dt / DAY_LEN) % 1;
+  SV.time = room2 && roomClock ? clockTime(roomClock) : (SV.time + dt / DAY_LEN) % 1;
   const k = daylight(SV.time);
   applyLight(k);
   const lab = clockLabel(SV.time);
@@ -3890,11 +3941,12 @@ var ALL_BLOCKS = BLOCKS.map((b, i) => i).filter((i) => i > 0);
 var HOTBAR = ALL_BLOCKS;
 var slot = 0;
 var nameTimer;
+var creativeExtra = [];
 var hotbarEl = $("hotbar");
 var itemOrder = (id) => toolOf(id) ? 0 : ITEMS[id]?.food ? 1 : isBlock(id) ? 2 : 3;
 function buildHotbar() {
   const keep = HOTBAR[slot];
-  HOTBAR = SV.on ? Object.keys(SV.inv).map((k2) => +k2.slice(1)).filter((id) => invGet(id) > 0 && (isBlock(id) || ITEMS[id])).sort((a, b) => itemOrder(a) - itemOrder(b) || a - b) : ALL_BLOCKS;
+  HOTBAR = SV.on ? Object.keys(SV.inv).map((k2) => +k2.slice(1)).filter((id) => invGet(id) > 0 && (isBlock(id) || ITEMS[id])).sort((a, b) => itemOrder(a) - itemOrder(b) || a - b) : [...creativeExtra, ...ALL_BLOCKS];
   hotbarEl.innerHTML = "";
   HOTBAR.forEach((id, i) => {
     const b = document.createElement("button");
@@ -4149,11 +4201,13 @@ function startWorld(m, saved, { fresh = !saved } = {}) {
   if (fresh) doSave(false);
   view = 0;
   refreshSelf();
+  setTimeout(showBagTip, 600);
   play();
 }
 function joinNet(code, host, name, pvp = false) {
   room2 = { code, host, name, pvp };
   enterRoom(code, {
+    onClock: (c) => applyClock(c),
     onPvp: (on) => {
       if (!room2 || room2.pvp === on) return;
       room2.pvp = on;
@@ -4184,6 +4238,7 @@ function joinNet(code, host, name, pvp = false) {
 }
 function leaveNet() {
   if (room2) closeTrades();
+  roomClock = null;
   leaveRoom();
   others.clear();
   room2 = null;
@@ -4205,6 +4260,11 @@ function renderRoomBox() {
     $("roomHint").textContent = room2.host ? "친구에게 코드나 링크를 보내 주세요." : `'${room2.name}' 방에서 같이 짓는 중이에요.`;
   }
   $("pvpRow").hidden = !room2 || !SV.on;
+  document.querySelectorAll("[data-time]").forEach((b) => {
+    b.disabled = !!room2 && !room2.host;
+  });
+  $("timeNote").hidden = !room2;
+  $("timeNote").textContent = room2?.host ? "🕒 방 전체 시간이 함께 바뀌어요" : "🕒 시간은 방장 기준으로 맞춰져요 (방장만 바꿀 수 있어요)";
   if (room2) {
     $("pvpToggle").checked = !!room2.pvp;
     $("pvpToggle").disabled = !room2.host;
@@ -4226,8 +4286,10 @@ $("btnOpenRoom").onclick = () => busy(async () => {
   $("btnOpenRoom").disabled = true;
   try {
     await ensureUser();
-    const code = await createRoom(meta.name, { ...serialize(world, null), mode: meta.mode, pvp: false });
+    const clock = { t: SV.time, at: serverNow() };
+    const code = await createRoom(meta.name, { ...serialize(world, null), mode: meta.mode, pvp: false, clock });
     joinNet(code, true, meta.name);
+    applyClock(clock);
     renderRoomBox();
     toast("방을 열었어요! 코드: " + code);
   } finally {
@@ -4266,6 +4328,7 @@ $("joinForm").onsubmit = (e) => {
       startWorld({ id: newId(), name: data.name + " (같이 짓기)", where: "cloud", mode: data.mode || "creative" }, deserialize(data), { fresh: false });
       spawn();
       joinNet(code, false, data.name, !!data.pvp);
+      applyClock(data.clock);
       toast(`'${data.name}' 방에 들어왔어요!`);
     } finally {
       $("joinSubmit").disabled = false;
@@ -4754,14 +4817,70 @@ var incoming = [];
 var ALL_ITEMS = [...BLOCKS.map((b, i) => i).filter((i) => i > 0), ...Object.keys(ITEMS).map(Number)];
 var TRADE_WAIT = 3e4;
 var itemsText = (id, n) => `${itemName(id)} ${n}개`;
+function showBagTip() {
+  let n = 0;
+  try {
+    n = +localStorage.getItem("nemo:bagTip") || 0;
+  } catch {
+  }
+  if (n >= 3 || mode !== "play") return;
+  try {
+    localStorage.setItem("nemo:bagTip", n + 1);
+  } catch {
+  }
+  const r2 = $("btnInv").getBoundingClientRect(), tip = $("bagTip");
+  tip.style.left = `${r2.left + r2.width / 2}px`;
+  tip.style.top = `${r2.bottom + 10}px`;
+  tip.hidden = false;
+  clearTimeout(showBagTip.t);
+  showBagTip.t = setTimeout(() => {
+    tip.hidden = true;
+  }, 7e3);
+}
 function openInv() {
-  if (!SV.on || mode !== "play") return;
+  if (mode !== "play") return;
   mode = "inv";
+  $("bagTip").hidden = true;
   if (document.pointerLockElement) document.exitPointerLock();
   renderInv();
   show("inv");
 }
+function pickCreative(id) {
+  if (!HOTBAR.includes(id)) {
+    creativeExtra = [id, ...creativeExtra.filter((x) => x !== id)].slice(0, 9);
+    buildHotbar();
+  }
+  selectSlot(HOTBAR.indexOf(id));
+  renderInv();
+}
+function renderCreativeInv() {
+  const groups = [["블록", ALL_BLOCKS], ["도구", Object.keys(ITEMS).map(Number).filter((id) => toolOf(id))], ["재료 · 음식", Object.keys(ITEMS).map(Number).filter((id) => !toolOf(id))]];
+  $("invGrid").innerHTML = "";
+  for (const [title, ids] of groups) {
+    const h = document.createElement("p");
+    h.className = "inv-group";
+    h.textContent = title;
+    $("invGrid").appendChild(h);
+    for (const id of ids) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "inv-item" + (HOTBAR[slot] === id ? " on" : "");
+      el.title = `${itemName(id)} 손에 들기`;
+      el.innerHTML = `<img alt="" src="${itemIcon(id)}"><b></b><small>무한</small>`;
+      el.querySelector("b").textContent = itemName(id);
+      el.onclick = () => pickCreative(id);
+      $("invGrid").appendChild(el);
+    }
+  }
+  $("tradeBox").hidden = true;
+  $("tradeNoRoom").hidden = false;
+  $("tradeNoRoom").textContent = "크리에이티브는 모든 물건이 무한이라, 친구와 교환은 서바이벌에서 할 수 있어요.";
+}
 function renderInv() {
+  $("invNote").textContent = SV.on ? "물건을 누르면 손에 들어요 · PC는 I키로 열고 닫아요" : "크리에이티브 가방: 모든 물건이 무한이에요 · 누르면 손에 들어요 (I키)";
+  $("invGrid").classList.toggle("tall", !SV.on);
+  if (!SV.on) return renderCreativeInv();
+  $("tradeNoRoom").textContent = "같이 짓기 방에 친구가 있으면 물건을 주고받을 수 있어요.";
   const owned = Object.keys(SV.inv).map((k) => +k.slice(1)).filter((id) => invGet(id) > 0).sort((a, b) => a - b);
   $("invGrid").innerHTML = owned.length ? "" : '<p class="empty-inv">가방이 비었어요 · 블록을 꾹 눌러 캐 보세요</p>';
   for (const id of owned) {
@@ -5001,6 +5120,8 @@ init().then((ok) => {
 });
 window.nemo = { get world() {
   return world;
+}, applyClock, get creativeExtra() {
+  return creativeExtra;
 }, openInv, get incoming() {
   return incoming;
 }, get pendingOut() {
